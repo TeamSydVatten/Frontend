@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { IoNotifications, IoTrophy, IoWarning } from "react-icons/io5";
+import { IoTrophy, IoWarning } from "react-icons/io5";
 import Button from "@/components/ui/button/Button";
 import {
   Table,
@@ -216,11 +216,11 @@ export default function MunicipalityWaterUsageTable({
             {title}
           </h3>
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            Liter per person och dygn, {year}  {year === CURRENT_YEAR && " (pågående år, hittills)"}<br/><br/>
-            <div className="flex flex-wrap items-center gap-2"><IoWarning/> Datan inkluderar industriförbrukning, dessutom har vissa kommuner (exempelvis Ängelholm) egen produktion av vatten.
-           </div>
-            
+            Liter per person och dygn, {year}  {year === CURRENT_YEAR && " (pågående år, hittills)"}
           </p>
+          <div className="mt-4 flex flex-wrap items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+            <IoWarning/> Datan inkluderar industriförbrukning, dessutom har vissa kommuner (exempelvis Ängelholm) egen produktion av vatten.
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

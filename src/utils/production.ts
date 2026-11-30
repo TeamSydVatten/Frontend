@@ -2,7 +2,7 @@ import type {
   DailyProductionRow,
   PopulationRow,
   YearlyDeliveryRow,
-} from "@/Services/APIClient";
+} from "@/api/sydvatten";
 
 export const ALL_PLANTS = "Alla verk";
 

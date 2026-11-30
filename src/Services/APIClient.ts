@@ -3,6 +3,7 @@ import type { NetFlowResponse } from "@/types/APItypes";
 import type { PopulationResponse } from "@/types/APItypes";
 import type { YearlyFlowResponse } from "@/types/APItypes";
 import type { DailyFlowResponse } from "@/types/APItypes";
+import type { PrecipitationResponse } from "@/types/APItypes";
 
 const BASE_URL = "http://localhost:8000";
 
@@ -91,7 +92,7 @@ const fetchAPI = {
 },
 
   getLakePrecipitation(name : string){
-    return get(`/precipitation/lake/${encodeURIComponent(name)}`)
+    return get<PrecipitationResponse>(`/precipitation/lake/${encodeURIComponent(name)}`)
   },
 
   // OBS: skickar ALL eldata (~350 000 rader med 5-årsdatan). Använd hellre getPowerPeriod.
