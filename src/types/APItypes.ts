@@ -70,3 +70,13 @@ export interface DailyFlowResponse {
   to_date: string;
   data: DailyFlowRow[];
 }
+
+export interface PrecipitationRow {
+  timestamp: string;
+  precipitation: number;
+}
+
+export interface PrecipitationResponse {
+  status: string;
+  data: PrecipitationRow[];
+}

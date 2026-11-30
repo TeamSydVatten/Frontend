@@ -9,7 +9,6 @@ import LakeChart, {
 import CompareBarChart from "@/components/sydvatten/CompareBarChart";
 import { LAKE_COLORS, PRECIPITATION_COLOR } from "@/utils/chart";
 
-const DAY = 24 * 3600 * 1000;
 const LAKE_COLOR = LAKE_COLORS.bolmen;
 // Valt år i sjöns färg, tidigare år i grått (gray-400, syns i både ljust och mörkt läge)
 const YEAR_COLORS = [LAKE_COLOR, "#98a2b3", "#98a2b3", "#98a2b3", "#98a2b3"];
@@ -87,8 +86,8 @@ const Bolmen = () => {
   useEffect(() => {
     fetchAPI
       .getLakePrecipitation("bolmen")
-      .then((res: any) =>
-        setPrecip(perDay(res.data.map((r: any) => ({ t: r.timestamp, v: r.precipitation })), "sum"))
+      .then((res) =>
+        setPrecip(perDay(res.data.map((r) => ({ t: r.timestamp, v: r.precipitation })), "sum"))
       )
       .catch((e) => setError(e.message));
   }, []);
