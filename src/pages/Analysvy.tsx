@@ -3,6 +3,7 @@ import { useState } from 'react'
 import ComponentCard from '@/components/TailAdminComponents/common/ComponentCard'
 import DescriptionOfData from '@/components/sydvatten/DescriptionOfData'
 import KpiSelector from '@/components/sydvatten/analysis/KpiSelector'
+import AnalysisChart from '@/components/sydvatten/analysis/AnalysisChart'
 import { defaultAnalysisSelection, type AnalysisSelection } from '@/components/sydvatten/analysis/kpiOptions'
 import PageBreadcrumb from '@/components/TailAdminComponents/common/PageBreadCrumb'
 
@@ -15,6 +16,7 @@ const Analysvy = () => {
         <PageMeta title="Analys | Sydvatten" description="Kombineringsvy för KPIer" />
     <PageBreadcrumb pageTitle='Analysvy'/>
     <KpiSelector value={selection} onChange={setSelection} />
+    <AnalysisChart selection={selection} />
 
     <ComponentCard title="Hur analys ska se ut" >
        <DescriptionOfData description='Förklaring av issue finns nedan:'/>

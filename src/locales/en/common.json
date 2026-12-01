@@ -920,6 +920,17 @@
         "waterLevel": "Vattennivå",
         "population": "Befolkning"
       }
+    },
+    "chart": {
+      "title": "Utveckling över tid",
+      "loading": "Hämtar data...",
+      "noData": "Ingen data för perioden",
+      "noSources": "Välj minst en datakälla ovanför",
+      "types": {
+        "line": "Linjediagram",
+        "bar": "Stapeldiagram",
+        "area": "Area"
+      }
     }
   },
   "municipality": {
