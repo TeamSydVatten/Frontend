@@ -1,8 +1,14 @@
-import { useMemo, useState } from "react";
+const CompareLineChart = () => {
+  return (
+    <div>CompareLineChart</div>
+  )
+}
+
+export default CompareLineChart
+/* import { useMemo, useState } from "react";
 import type { ApexOptions } from "apexcharts";
 import Chart from "react-apexcharts";
 import type { Location } from "@/types/location";
-import CheckBoxKPI, { KPI_OPTIONS, type KpiKey } from "./CheckBoxKPI";
 
 export default function CompareLineChart({ location }: { location?: Location }) {
   const [selected, setSelected] = useState<Record<KpiKey, boolean>>({
@@ -84,4 +90,4 @@ export default function CompareLineChart({ location }: { location?: Location }) 
       </div>
     </div>
   );
-}
+} */
