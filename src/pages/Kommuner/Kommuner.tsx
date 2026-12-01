@@ -1,5 +1,5 @@
 import DescriptionOfData from '@/components/sydvatten/DescriptionOfData'
-import SkaneOverview from '@/components/sydvatten/SkaneOverview'
+import SkaneOverview from '@/components/sydvatten/municipalities/SkaneOverview'
 import MunicipalityWaterUsageTable from '@/components/sydvatten/Hiscores'
 import ComponentCard from '@/components/TailAdminComponents/common/ComponentCard'
 import PageBreadcrumb from '@/components/TailAdminComponents/common/PageBreadCrumb'
