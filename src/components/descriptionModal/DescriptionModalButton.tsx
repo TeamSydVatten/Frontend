@@ -6,9 +6,10 @@ import type { DataDescription } from "@/types/description"
 
 interface Props {
   data: DataDescription
+  variant?: "primary" | "outline" | "yellow"
 }
 
-const DescriptionModalButton = ({ data }: Props) => {
+const DescriptionModalButton = ({ data, variant = "primary" }: Props) => {
   const [open, setOpen] = useState(false)
 
   return (
@@ -16,7 +17,7 @@ const DescriptionModalButton = ({ data }: Props) => {
       <div className="flex justify-end">
         <Button
             size="sm"
-            variant="primary"
+            variant={variant}
             onClick={() => setOpen(true)}
             className="bg-blue-400 text-gray-700 hover:bg-blue-500 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
         >

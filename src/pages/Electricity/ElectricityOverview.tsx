@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { MdElectricBolt } from "react-icons/md";
-import ElectricityConsum from "@/components/sydvatten/ElectricityConsum";
 import { electricityDataById } from "@/data/electricityData";
 import fetchAPI from "@/APIservices/APIClient";
 import ElectricityLineChart from "@/components/sydvatten/ElectricityLineChart";
@@ -16,6 +15,8 @@ import DateRangePicker, {
   type DateRangeValue,
 } from "@/components/sydvatten/DateRangePicker";
 import { isoDate, useLatestPowerDate } from "@/hooks/useLatestPowerDate";
+import DescriptionModalButton from "@/components/descriptionModal/DescriptionModalButton";
+import { nodataDescription } from "@/data/descriptionData";
 
 // /power/period skickar timvärden, så längre perioder än ett år blir tunga
 const MAX_PERIOD_DAYS = 365;
@@ -442,12 +443,12 @@ export default function ElOverview() {
             <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
               Förbrukning över tid
             </h2>
-
+            
             <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
               Daglig registrerad energiförbrukning
             </p>
           </div>
-
+            
           <select
             value={selectedFacility}
             onChange={(event) => setSelectedFacility(event.target.value)}
@@ -462,6 +463,7 @@ export default function ElOverview() {
               </option>
             ))}
           </select>
+          
         </div>
 
         <ElectricityLineChart
@@ -472,6 +474,7 @@ export default function ElOverview() {
               : PLANT_COLORS[getPowerLocation(selectedFacility, "")]
           }
         />
+        <DescriptionModalButton data = {nodataDescription} variant="yellow"/>
       </section>
 
       <section className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
@@ -518,8 +521,9 @@ export default function ElOverview() {
           {comparison.length} av {facilities.length} anläggningar har mätningar
           under perioden.
         </p>
+        <DescriptionModalButton data = {nodataDescription} variant="yellow"/>
       </section>
-
+        
       <section className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
         <div className="mb-5 flex items-center gap-3">
           <MdElectricBolt className="size-6 text-amber-500" />
@@ -653,6 +657,7 @@ export default function ElOverview() {
           Förändringar klassificeras som ökningar eller minskningar vid minst 5
           %. Mindre förändringar visas som relativt stabila.
         </p>
+        <DescriptionModalButton data = {nodataDescription} variant="yellow"/>
       </section>
 
       <section>{/*
@@ -670,6 +675,7 @@ export default function ElOverview() {
           ))}
         </div> */}
       </section>
+      
     </div>
   );
 }
