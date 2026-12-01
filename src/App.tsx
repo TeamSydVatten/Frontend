@@ -14,14 +14,13 @@ import Ringsjon from "./pages/Sjöar/Ringsjon";
 import Vombverket from "./pages/Verk/Vombverket";
 import Ringsjoverket from "./pages/Verk/Ringsjoverket";
 import Kommuner from "./pages/Kommuner/Kommuner";
-import Malmo from "./pages/Kommuner/Malmo";
-import Lund from "./pages/Kommuner/Lund";
 import ElOverview from "./pages/Electricity/ElectricityOverview";
 import { AllaMatare } from "./pages/Electricity/EveryMeter";
 import Analysvy from "./pages/Analysvy";
 import VerkOverview from "./pages/Verk/VerkOverview";
 import FlowOverview from "./pages/FlowOverView";
 import Production from "./pages/Verk/ProductionDelivery";
+import SpecificMunicipalityView from "./pages/Kommuner/SpecificMunicipalityView";
 
 export default function App() {
   return (
@@ -40,14 +39,11 @@ export default function App() {
             <Route path="/vombverket" element={<Vombverket/>} />
             <Route path="/ringsjoverket" element={<Ringsjoverket/>} />
             <Route path="/kommuner" element={<Kommuner/>} />
-            <Route path="/malmo" element={<Malmo/>}/>
-            <Route path="/lund" element={<Lund/>}/>
-            <Route path="/kommun/malmo" element={<Malmo/>}/>
-            <Route path="/kommun/lund" element={<Lund/>}/>
             <Route path="/analysvy" element={<Analysvy/>}/>
             <Route path="/verkoverview" element={<VerkOverview/>}/>
             <Route path="/flowoverview" element={<FlowOverview/>}/>
             <Route path="/production" element={<Production/>}/>
+            <Route path="/specificMunicipality" element={<SpecificMunicipalityView/>}/>
             
             {/* Others Page */}
             <Route path="/blank" element={<Blank />} />

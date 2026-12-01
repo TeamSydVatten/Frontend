@@ -59,8 +59,8 @@ export const navItems: NavItem[] = [
     key: "kommuner",
     subItems: [
       { name: "Kartöversikt", key: "kommunoversikt", path: "/kommuner" },
-      { name: "Malmö", key: "malmo", path: "/malmo" },
-      { name: "Lund", key: "lund", path: "/lund" }],
+      { name: "Specifik Kommun", key: "specificMunicipality", path: "/specificMunicipality" }
+    ],
   },
   {
     icon: <IoFlash/>,

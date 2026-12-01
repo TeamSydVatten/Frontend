@@ -6,6 +6,8 @@ import fetchAPI from "@/APIservices/APIClient";
 import type { DailyFlowRow } from "@/types/APItypes";
 import { isoDate } from "@/hooks/useLatestPowerDate";
 import DateRangePicker, { type DateRangeValue } from "./DateRangePicker";
+import DescriptionModalButton from "../descriptionModal/DescriptionModalButton";
+import { nodataDescription } from "@/data/descriptionData";
 
 interface FlowPeriodChartProps {
   /** Kommunens namn som i databasen, t.ex. "Malmö" */
@@ -204,9 +206,7 @@ export default function FlowPeriodChart({ municipality }: FlowPeriodChartProps) 
         <Chart options={options} series={series} type="area" height={300} />
       )}
 
-      <p className="mt-3 text-theme-xs text-gray-500 dark:text-gray-400">
-        {t("municipality.flow.source")}
-      </p>
+      <DescriptionModalButton data={nodataDescription}/>
     </div>
   );
 }

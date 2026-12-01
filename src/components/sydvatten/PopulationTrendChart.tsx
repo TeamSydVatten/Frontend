@@ -5,6 +5,8 @@ import { useTranslation } from "react-i18next";
 import fetchAPI from "@/APIservices/APIClient";
 import type { PopulationRow } from "@/types/APItypes";
 import { cn } from "@/utils";
+import DescriptionModalButton from "../descriptionModal/DescriptionModalButton";
+import { nodataDescription } from "@/data/descriptionData";
 
 interface PopulationTrendChartProps {
   /** Kommunens namn som i databasen, t.ex. "Malmö" */
@@ -188,9 +190,7 @@ export default function PopulationTrendChart({ municipality }: PopulationTrendCh
         <Chart options={options} series={series} type="area" height={280} />
       )}
 
-      <p className="mt-3 text-theme-xs text-gray-500 dark:text-gray-400">
-        {t("municipality.population.source")}
-      </p>
+      <DescriptionModalButton data={nodataDescription}/>
     </div>
   );
 }
