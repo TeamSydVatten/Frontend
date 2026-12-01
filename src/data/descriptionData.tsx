@@ -41,3 +41,19 @@ export const lakeDataDescription: DataDescription = {
   link1: "https://www.smhi.se/data/nederbord-och-fuktighet/nederbord",
   link2: "https://www.smhi.se/data/temperatur-och-vind/temperatur/ars--och-manadsstatistik"
 }
+
+export const flowPeriodDescription: DataDescription = {
+  title: "Vattenflöde över tid",
+  description: "Visar nettoflödet till kommunen per dygn för vald period. Medelflödet och den totala volymen räknas om när man byter period i datumväljaren.",
+  source: "Mätdata från Sydvattens flödesmätare (P7Flow-filerna för Ringsjöverket och Vombverket). Vilka mätare som hör till kommunen och om de räknas som PLUS eller MINUS kommer från MASTER_Flodesmatare.",
+  unit: "Flöde : Liter per sekund (L/s) - Volym : Kubikmeter (m³)",
+  calculation: "Nettoflöde = flöde in (PLUS-mätare) minus flöde ut (MINUS-mätare), som dygnsmedel. Total volym = medelflödet per dygn × 86 400 sekunder / 1 000, summerat över perioden.",
+}
+
+export const electricityPeriodDescription: DataDescription = {
+  title: "Elförbrukning över tid",
+  description: "Visar elförbrukningen per dygn för vald period, för alla anläggningar eller den anläggning som är vald i listan.",
+  source: "Energidata från Mind Energy (Energy-filerna) för Sydvattens anläggningar.",
+  unit: "Kilowattimmar (kWh)",
+  calculation: "Elförbrukning per timme och anläggning, summerad per dygn.",
+}
