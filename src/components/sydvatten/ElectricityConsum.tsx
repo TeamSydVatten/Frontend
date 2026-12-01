@@ -1,5 +1,4 @@
 import type { ElectricityData } from "@/types/ElectricityData";
-import { MdElectricBolt } from "react-icons/md";
 import { useNavigate } from "react-router";
 import Button from "@/components/ui/button/Button";
 import { ArrowRightIcon } from "@/icons";

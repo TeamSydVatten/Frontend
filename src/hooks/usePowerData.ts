@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import fetchAPI from "@/Services/APIClient";
+import fetchAPI from "@/APIservices/APIClient";
 
 export interface PowerRow {
   location: string;

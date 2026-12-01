@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { ApexOptions } from "apexcharts";
 import Chart from "react-apexcharts";
 import { useTranslation } from "react-i18next";
-import fetchAPI from "@/Services/APIClient";
+import fetchAPI from "@/APIservices/APIClient";
 import type { PopulationRow } from "@/types/APItypes";
 import { cn } from "@/utils";
 

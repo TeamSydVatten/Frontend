@@ -2,7 +2,7 @@ import { useState } from "react"
 import Button from "@/components/ui/button/Button"
 import { InfoIcon } from "lucide-react"
 import ReusableModal from "./ReusableModal"
-import type { DataDescription } from "@/types/Description"
+import type { DataDescription } from "@/types/description"
 
 interface Props {
   data: DataDescription

@@ -10,6 +10,8 @@ import {
   yearColor,
   type MonthlyProduction,
 } from "@/utils/production";
+import DescriptionModalButton from "@/components/descriptionModal/DescriptionModalButton";
+import { compareProductionPerYearDescription } from "@/data/descriptionData";
 
 interface YearComparisonChartProps {
   monthly: Record<string, MonthlyProduction[]>;
@@ -44,6 +46,8 @@ export default function YearComparisonChart({ monthly }: YearComparisonChartProp
     <div>
       <PlantSelect value={plant} onChange={setPlant} />
       <Chart options={options} series={series} type="line" height={300} />
+            
+            <DescriptionModalButton data={compareProductionPerYearDescription}/>
     </div>
   );
 }

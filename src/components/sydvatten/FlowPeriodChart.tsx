@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { ApexOptions } from "apexcharts";
 import Chart from "react-apexcharts";
 import { useTranslation } from "react-i18next";
-import fetchAPI from "@/Services/APIClient";
+import fetchAPI from "@/APIservices/APIClient";
 import type { DailyFlowRow } from "@/types/APItypes";
 import { isoDate } from "@/hooks/useLatestPowerDate";
 import DateRangePicker, { type DateRangeValue } from "./DateRangePicker";

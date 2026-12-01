@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import fetchAPI from "@/Services/APIClient";
+import fetchAPI from "@/APIservices/APIClient";
 import LakeChart, {
   type ChartPoint,
   type DateRangeValue,

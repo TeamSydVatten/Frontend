@@ -7,7 +7,7 @@ import {
   type DailyProductionRow,
   type PopulationRow,
   type YearlyDeliveryRow,
-} from "@/api/sydvatten";
+} from "@/APIservices/sydvatten";
 import ComponentCard from "@/components/TailAdminComponents//common/ComponentCard";
 import MunicipalityComparisonChart from "@/components/sydvatten/production/MunicipalityComparisonChart";
 import PerInhabitantChart from "@/components/sydvatten/production/PerInhabitantChart";
@@ -19,7 +19,7 @@ import { ALL_PLANTS, completeYears, monthlyProduction } from "@/utils/production
 import PageMeta from "@/components/TailAdminComponents/common/PageMeta";
 import PageBreadcrumb from "@/components/TailAdminComponents/common/PageBreadCrumb";
 import DescriptionModalButton from "@/components/descriptionModal/DescriptionModalButton";
-import { compareProductionPerYearDescription, productionDescription } from "@/data/description";
+import { compareProductionPerYearDescription, productionDescription } from "@/data/descriptionData";
 
 // Fetch everything from this date. The API only returns days that have data.
 const FROM_DATE = "2000-01-01";
@@ -100,7 +100,6 @@ export default function ProductionDelivery() {
           >
             <YearComparisonChart monthly={monthly} />
 
-            <DescriptionModalButton data={compareProductionPerYearDescription}/>
 
           </ComponentCard>
         </div>
@@ -112,7 +111,7 @@ export default function ProductionDelivery() {
           >
             <SeasonChart monthly={monthly} />
 
-          <DescriptionModalButton data={compareProductionPerYearDescription}/>
+          
             
           </ComponentCard>
         </div>
@@ -143,7 +142,6 @@ export default function ProductionDelivery() {
               selected={selectedMunicipality}
               onSelect={setSelectedMunicipality}
             />
-            <DescriptionModalButton data={compareProductionPerYearDescription}/>
           </ComponentCard>
         </div>
 
@@ -161,7 +159,7 @@ export default function ProductionDelivery() {
               selected={selectedMunicipality}
               onSelect={setSelectedMunicipality}
             />
-            <DescriptionModalButton data={compareProductionPerYearDescription}/>
+            
           </ComponentCard>
         </div>
       </div>

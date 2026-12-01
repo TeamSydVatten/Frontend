@@ -1,4 +1,4 @@
-import type { DataDescription } from "@/types/Description"
+import type { DataDescription } from "@/types/description"
 
 
 //Vi använder hårdkodade värden på dessa just nu. Eftersom API:et inte har stöd för att hämta description atm.

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { MdElectricBolt } from "react-icons/md";
 import ElectricityConsum from "@/components/sydvatten/ElectricityConsum";
 import { electricityDataById } from "@/data/electricityData";
-import fetchAPI from "@/Services/APIClient";
+import fetchAPI from "@/APIservices/APIClient";
 import ElectricityLineChart from "@/components/sydvatten/ElectricityLineChart";
 import { PLANT_COLORS } from "@/utils/chart";
 import {

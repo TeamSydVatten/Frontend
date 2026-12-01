@@ -1,5 +1,5 @@
-import fetchAPI from "@/Services/APIClient";
-import { PLANTS, getDailyProduction, getPopulation } from "@/api/sydvatten";
+import fetchAPI from "@/APIservices/APIClient";
+import { PLANTS, getDailyProduction, getPopulation } from "@/APIservices/sydvatten";
 import { municipalities } from "@/data/municipalities";
 import { monthlyProduction, totalPopulationFor } from "@/utils/production";
 import type { KpiId } from "./kpiOptions";

@@ -9,7 +9,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { HorizontalSlideIcon } from "@/icons";
-import fetchAPI from "@/Services/APIClient";
+import fetchAPI from "@/APIservices/APIClient";
 import { municipalities } from "@/data/municipalities";
 
 type Props = {

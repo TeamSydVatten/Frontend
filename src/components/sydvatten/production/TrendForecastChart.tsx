@@ -1,6 +1,6 @@
 import type { ApexOptions } from "apexcharts";
 import Chart from "react-apexcharts";
-import type { PopulationRow, YearlyDeliveryRow } from "@/api/sydvatten";
+import type { PopulationRow, YearlyDeliveryRow } from "@/APIservices/sydvatten";
 import { BASE_OPTIONS, SELECT_CLASS } from "@/utils/chart";
 import {
   ALL_PLANTS,
@@ -13,6 +13,8 @@ import {
   yearlyProductionPerInhabitant,
   type MonthlyProduction,
 } from "@/utils/production";
+import DescriptionModalButton from "@/components/descriptionModal/DescriptionModalButton";
+import { compareProductionPerYearDescription } from "@/data/descriptionData";
 
 const FORECAST_YEARS = 3;
 
@@ -159,6 +161,7 @@ export default function TrendForecastChart({
           ))}
         </tbody>
       </table>
+      <DescriptionModalButton data={compareProductionPerYearDescription}/>
     </div>
   );
 }
