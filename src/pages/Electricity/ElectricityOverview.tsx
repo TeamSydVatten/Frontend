@@ -16,7 +16,7 @@ import DateRangePicker, {
 } from "@/components/sydvatten/DateRangePicker";
 import { isoDate, useLatestPowerDate } from "@/hooks/useLatestPowerDate";
 import DescriptionModalButton from "@/components/descriptionModal/DescriptionModalButton";
-import { nodataDescription } from "@/data/descriptionData";
+import { electricityPeriodDescription, nodataDescription } from "@/data/descriptionData";
 
 // /power/period skickar timvärden, så längre perioder än ett år blir tunga
 const MAX_PERIOD_DAYS = 365;
@@ -474,7 +474,7 @@ export default function ElOverview() {
               : PLANT_COLORS[getPowerLocation(selectedFacility, "")]
           }
         />
-        <DescriptionModalButton data = {nodataDescription} variant="yellow"/>
+        <DescriptionModalButton data = {electricityPeriodDescription} variant="yellow"/>
       </section>
 
       <section className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
