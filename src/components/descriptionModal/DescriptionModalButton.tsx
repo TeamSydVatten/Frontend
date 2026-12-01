@@ -25,34 +25,46 @@ const DescriptionModalButton = ({ data, variant = "primary" }: Props) => {
           <InfoIcon size={20} />
         </Button>
       </div>
-
       <ReusableModal
         open={open}
         onOpenChange={setOpen}
         title={data.title}
         description={data.description}
       >
-        <div className="space-y-3">
-          {data.source && <p><strong>Datakälla:</strong> {data.source}</p>}
-          {data.unit && <p><strong>Enhet:</strong> {data.unit}</p>}
-          {data.calculation && <p><strong>Beräkning:</strong> {data.calculation}</p>}
+        <div className="flex flex-col gap-6 md:flex-row">
+          {/* Vänster: förklaringar */}
+          <div className="min-w-0 flex-1 space-y-3">
+            {data.source && <p><strong>Datakälla:</strong> {data.source}</p>}
+            {data.unit && <p><strong>Enhet:</strong> {data.unit}</p>}
+            {data.calculation && <p><strong>Beräkning:</strong> {data.calculation}</p>}
 
-          {data.link1 && (
-            <a href={data.link1} target="_blank" rel="noopener noreferrer">
-              Datakälla 1 (Länk till datakällan)
-            </a>
-          )}
-          <br/> 
-          {data.link2 && (
-            <a href={data.link1} target="_blank" rel="noopener noreferrer">
-              Datakälla 2 (Länk till datakällan)
-            </a>
-          )}
-          <br/>
-          {data.link3 && (
-            <a href={data.link1} target="_blank" rel="noopener noreferrer">
-              Datakälla 3 (Länk till datakällan)
-            </a>
+            {data.link1 && (
+              <a href={data.link1} target="_blank" rel="noopener noreferrer" className="block">
+                Datakälla 1 (Länk till datakällan)
+              </a>
+            )}
+            {data.link2 && (
+              <a href={data.link2} target="_blank" rel="noopener noreferrer" className="block">
+                Datakälla 2 (Länk till datakällan)
+              </a>
+            )}
+            {data.link3 && (
+              <a href={data.link3} target="_blank" rel="noopener noreferrer" className="block">
+                Datakälla 3 (Länk till datakällan)
+              </a>
+            )}
+          </div>
+
+          {/* Höger: bild och beskrivning, kan visa något skoj. Måste inte finnas */}
+          {data.pictureURL && (
+            <div className="min-w-0 flex-1 space-y-2">
+              <strong>{data.pictureDescription}</strong>
+              <img
+                src={data.pictureURL}
+                alt={data.pictureDescription || "Databeskrivning"}
+                className="max-h-90 w-full rounded-lg object-contain"
+              />
+            </div>
           )}
         </div>
       </ReusableModal>

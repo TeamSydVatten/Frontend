@@ -9,7 +9,9 @@ export const nodataDescription: DataDescription = {
   source: "Vart kommer datan ifrån?",
   unit: "SI-enhet?",
   calculation: "Hur den är uträknad?",
-  link1: "https://www.sydvatten.se" //Länk till data, om från publikt API eller liknande.
+  link1: "https://www.sydvatten.se", //Länk till data, om från publikt API eller liknande.
+  pictureURL: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSYuNuQGNrw5FQQRfoy4BA3C_XS20k_ZvaNGWSf_ryOkOlgCfY84wSzGXKw&s=10",
+  pictureDescription : "Exempelbild"
 }
 
 

@@ -24,6 +24,7 @@ const ReusableModal = ({
     <Dialog
       isOpen={open}
       onOpenChange={onOpenChange}
+       className="sm:max-w-4xl max-h-[85vh] overflow-y-auto"
     >
       <DialogHeader>
         <DialogTitle>{title}</DialogTitle>

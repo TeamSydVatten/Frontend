@@ -7,4 +7,6 @@ export interface DataDescription {
   link1?: string
   link2?: string
   link3?: string
+  pictureURL? : string
+  pictureDescription? : string
 }
