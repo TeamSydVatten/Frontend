@@ -36,9 +36,21 @@ const DescriptionModalButton = ({ data }: Props) => {
           {data.unit && <p><strong>Enhet:</strong> {data.unit}</p>}
           {data.calculation && <p><strong>Beräkning:</strong> {data.calculation}</p>}
 
-          {data.link && (
-            <a href={data.link} target="_blank" rel="noopener noreferrer">
-              Läs mer om datakällan (Länk till datakällan)
+          {data.link1 && (
+            <a href={data.link1} target="_blank" rel="noopener noreferrer">
+              Datakälla 1 (Länk till datakällan)
+            </a>
+          )}
+          <br/> 
+          {data.link2 && (
+            <a href={data.link1} target="_blank" rel="noopener noreferrer">
+              Datakälla 2 (Länk till datakällan)
+            </a>
+          )}
+          <br/>
+          {data.link3 && (
+            <a href={data.link1} target="_blank" rel="noopener noreferrer">
+              Datakälla 3 (Länk till datakällan)
             </a>
           )}
         </div>

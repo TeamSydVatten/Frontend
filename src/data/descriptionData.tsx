@@ -3,13 +3,23 @@ import type { DataDescription } from "@/types/description"
 
 //Vi använder hårdkodade värden på dessa just nu. Eftersom API:et inte har stöd för att hämta description atm.
 
+export const nodataDescription: DataDescription = {
+  title: "Beskrivning av data",
+  description: "Här kommen förklaring till vad för data det är. (Mockdata)", //Borde förklara vilka olika datakällor som är kombinerade och hur.
+  source: "Vart kommer datan ifrån?",
+  unit: "SI-enhet?",
+  calculation: "Hur den är uträknad?",
+  link1: "https://www.sydvatten.se" //Länk till data, om från publikt API eller liknande.
+}
+
+
 export const productionDescription: DataDescription = {
   title: "Produktion per verk",
   description: "Visar den totala vattenproduktionen per månad. (Mockdata)",
   source: "Excelark för de olika sjöarna, här kan en länk till respektive datakälla finnas.",
   unit: "m³",
   calculation: "Summerad produktion under respektive månad.",
-  link: "https://www.sydvatten.se"
+  link1: "https://www.sydvatten.se"
 }
 
 export const compareProductionPerYearDescription: DataDescription = {
@@ -18,4 +28,14 @@ export const compareProductionPerYearDescription: DataDescription = {
   source: "Excelark över produktion från de olika verken",
   unit: "m³",
   calculation: "Summerad produktion under de olika månader",
+}
+
+export const lakeDataDescription: DataDescription = {
+  title: "Vattennivå, Temperatur och Nederbörd för utvalda sjöar",
+  description: "Historisk data för de olika sjöarna, visas per dag. Temperaturer visas som snitttemperatur per dag.",
+  source: "Vattennivå : SGU - Temperatur : SMHI - Nederbörd : SMHI",
+  unit: "Vattennivå : Meter över havet - Temperatur : Celsius - Nederbörd : Millimeter",
+  calculation: "Vattennivå visar råa värden, Nederbörd och Temperatur visar dygnssnitt",
+  link1: "https://www.smhi.se/data/nederbord-och-fuktighet/nederbord",
+  link2: "https://www.smhi.se/data/temperatur-och-vind/temperatur/ars--och-manadsstatistik"
 }

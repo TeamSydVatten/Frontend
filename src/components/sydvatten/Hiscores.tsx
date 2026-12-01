@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { IoTrophy, IoWarning } from "react-icons/io5";
+import { IoTrophy} from "react-icons/io5";
 import Button from "@/components/ui/button/Button";
 import {
   Table,
@@ -11,6 +11,8 @@ import {
 import { HorizontalSlideIcon } from "@/icons";
 import fetchAPI from "@/APIservices/APIClient";
 import { municipalities } from "@/data/municipalities";
+import DescriptionModalButton from "../descriptionModal/DescriptionModalButton";
+import { nodataDescription } from "@/data/descriptionData";
 
 type Props = {
   title?: string;
@@ -211,6 +213,7 @@ export default function MunicipalityWaterUsageTable({
   return (
     <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white px-4 pt-4 pb-3 sm:px-6 dark:border-gray-800 dark:bg-white/3">
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        
         <div>
           <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
             {title}
@@ -219,7 +222,7 @@ export default function MunicipalityWaterUsageTable({
             Liter per person och dygn, {year}  {year === CURRENT_YEAR && " (pågående år, hittills)"}
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
-            <IoWarning/> Datan inkluderar industriförbrukning, dessutom har vissa kommuner (exempelvis Ängelholm) egen produktion av vatten.
+            
           </div>
         </div>
 
@@ -242,6 +245,7 @@ export default function MunicipalityWaterUsageTable({
             <HorizontalSlideIcon />
             {ascending ? "Lägst först" : "Högst först"}
           </Button>
+            <DescriptionModalButton data={nodataDescription}/>
         </div>
       </div>
 

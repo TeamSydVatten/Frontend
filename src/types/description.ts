@@ -4,5 +4,7 @@ export interface DataDescription {
   source?: string
   unit?: string
   calculation?: string
-  link?: string
+  link1?: string
+  link2?: string
+  link3?: string
 }

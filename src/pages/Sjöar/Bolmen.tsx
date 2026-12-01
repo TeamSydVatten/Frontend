@@ -6,7 +6,6 @@ import LakeChart, {
   type HistoryRow,
   type LakeSeries,
 } from "@/components/sydvatten/LakeChart";
-import CompareBarChart from "@/components/sydvatten/CompareBarChart";
 import { LAKE_COLORS, PRECIPITATION_COLOR } from "@/utils/chart";
 
 const LAKE_COLOR = LAKE_COLORS.bolmen;
@@ -113,7 +112,9 @@ const Bolmen = () => {
     [level, precip, range]
   );
 
-  return (<div>
+  return (
+
+  <div>
     <LakeChart
       subtitle="Bolmen"
       range={range}
@@ -124,9 +125,6 @@ const Bolmen = () => {
       series={series}
       history={history}
     />
-
-
-    <CompareBarChart></CompareBarChart>
   </div>);
 };
 

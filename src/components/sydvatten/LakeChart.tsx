@@ -2,6 +2,8 @@ import { useMemo, useState } from "react";
 import type { ApexOptions } from "apexcharts";
 import Chart from "react-apexcharts";
 import DateRangePicker, { type DateRangeValue } from "@/components/sydvatten/DateRangePicker"; // justera sökvägen
+import DescriptionModalButton from "../descriptionModal/DescriptionModalButton";
+import { lakeDataDescription, productionDescription } from "@/data/descriptionData";
 
 /* ---------- typer ---------- */
 
@@ -210,7 +212,9 @@ export default function LakeChart({
                          leftMin={leftMin} rightMin={rightMin} />
             </div>
           </div>
+          <DescriptionModalButton data={lakeDataDescription}/>
         </div>
+        
       </section>
 
       {/* ===== Historik ===== */}
@@ -243,6 +247,7 @@ export default function LakeChart({
           </div>
         </section>
       )}
+      
     </div>
   );
 }
