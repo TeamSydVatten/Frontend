@@ -18,7 +18,7 @@ export default function CompareLineChart({ location }: { location?: Location }) 
 
   const series = activeKpis.map((k) => ({
   name: k.label,
-  data: location.kpis[k.key].map((p) => ({
+  data: ?location.kpis[k.key].map((p) => ({
     x: new Date(p.date).getTime(),
     y: p.value,
   })),

@@ -5,8 +5,6 @@ import { useState } from "react"
 import { municipalityById } from '@/data/municipalities'
 import PopulationTrendChart from '@/components/sydvatten/PopulationTrendChart'
 import FlowPeriodChart from '@/components/sydvatten/FlowPeriodChart'
-import { nodataDescription } from '@/data/descriptionData'
-import DescriptionModalButton from '@/components/descriptionModal/DescriptionModalButton'
 
 const municipalities = Object.values(municipalityById)
   .sort((a, b) => a.name.localeCompare(b.name, "sv"))
@@ -33,7 +31,7 @@ const SpecificMunicipalityView = () => {
              Issue - Snittförbrukningcomponent
             </a>
        </ComponentCard>
-       
+
       <ComponentCard title="Databeskrivning">
         <DescriptionOfData description='Välj vilken kommun du vill se data för'></DescriptionOfData>
         <div className="mt-3">

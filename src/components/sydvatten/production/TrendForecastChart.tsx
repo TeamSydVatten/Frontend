@@ -139,14 +139,14 @@ export default function TrendForecastChart({
 
       {/* Population used as denominator, per year */}
       <table className="min-w-full">
-        <thead className="border-b border-gray-100 dark:border-white/[0.05]">
+        <thead className="border-b border-gray-100 dark:border-white/5">
           <tr>
             <th className={headerClass}>År</th>
             <th className={headerClass}>Invånare</th>
             <th className={headerClass}>L/inv/dygn</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-gray-100 dark:divide-white/[0.05]">
+        <tbody className="divide-y divide-gray-100 dark:divide-white/5">
           {actual.map((row) => (
             <tr key={row.year}>
               <td className={cellClass}>{row.year}</td>

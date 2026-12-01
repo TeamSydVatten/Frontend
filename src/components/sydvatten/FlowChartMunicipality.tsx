@@ -139,7 +139,7 @@ export default function FlowChartMunicipality({
   ];
 
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] sm:p-6">
+    <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/3 sm:p-6">
       <div className="mb-5">
         <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
           Vattenflöde per mätare
@@ -160,7 +160,7 @@ export default function FlowChartMunicipality({
       </div>
 
       <div className="custom-scrollbar max-w-full overflow-x-auto">
-        <div className="min-w-[640px]">
+        <div className="min-w-160">
           <Chart
             options={options}
             series={series}

@@ -102,7 +102,7 @@ function PositionBadge({ position }: { position: number }) {
     );
   }
   return (
-    <span className="pl-[26px] text-sm text-gray-500 dark:text-gray-400">
+    <span className="pl-6.5 text-sm text-gray-500 dark:text-gray-400">
       {position}
     </span>
   );

@@ -35,7 +35,7 @@ const KpiSelector: React.FC<KpiSelectorProps> = ({ value, onChange }) => {
   );
 
   return (
-    <section className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] sm:p-6">
+    <section className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/3 sm:p-6">
       <header className="mb-5 flex items-start gap-3">
         <IoBarChart aria-hidden="true" className="mt-1 size-7 shrink-0 text-brand-500" />
         <div>
