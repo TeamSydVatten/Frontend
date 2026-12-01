@@ -11,12 +11,24 @@ import {
 import { HorizontalSlideIcon } from "@/icons";
 import fetchAPI from "@/APIservices/APIClient";
 import { municipalities } from "@/data/municipalities";
-import DescriptionModalButton from "../descriptionModal/DescriptionModalButton";
+import DescriptionModalButton from "../../descriptionModal/DescriptionModalButton";
 import { nodataDescription } from "@/data/descriptionData";
 
 type Props = {
   title?: string;
   variant?: "default" | "compact";
+  buttonVariant?: "primary" | "nature";
+};
+
+const buttonVariants = {
+  primary: {
+    active: "bg-brand-500 text-white hover:bg-brand-600",
+    inactive: "bg-gray-100 text-gray-600 hover:bg-gray-200",
+  },
+  nature: {
+    active: "bg-green-700 text-white hover:bg-green-800",
+    inactive: "bg-green-100 text-green-800 hover:bg-green-200",
+  },
 };
 
 type Row = {
@@ -181,8 +193,10 @@ function loadAllOnce() {
 export default function MunicipalityWaterUsageTable({
   title = "Vattenanvändning per capita",
   variant = "default",
+  buttonVariant = "primary",
 }: Props) {
   const compact = variant === "compact";
+  const buttonStyle = buttonVariants[buttonVariant];
 
   const [year, setYear] = useState(CURRENT_YEAR - 1);
   const [byYear, setByYear] = useState<Record<number, Row[]>>({});
@@ -269,6 +283,9 @@ export default function MunicipalityWaterUsageTable({
               key={y}
               size="sm"
               variant={y === year ? "primary" : "outline"}
+              className={`rounded-lg px-3 py-2 text-sm transition-colors ${
+                y === year ? buttonStyle.active : buttonStyle.inactive
+              }`}
               onClick={() => setYear(y)}
             >
               {y}
@@ -279,13 +296,14 @@ export default function MunicipalityWaterUsageTable({
           <Button
             size="sm"
             variant="outline"
+            className={`rounded-lg transition-colors ${buttonStyle.inactive}`}
             onClick={() => setAscending((prev) => !prev)}
           >
             {!compact && <HorizontalSlideIcon />}
             {ascending ? "Lägst först" : "Högst först"}
           </Button>
 
-          <DescriptionModalButton data={nodataDescription} />
+          <DescriptionModalButton data={nodataDescription} variant={buttonVariant}/>
         </div>
       </div>
 

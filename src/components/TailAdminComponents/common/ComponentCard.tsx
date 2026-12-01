@@ -1,5 +1,6 @@
 interface ComponentCardProps {
   title: string;
+  icon?: React.ElementType;
   children: React.ReactNode;
   className?: string;
   desc?: string;
@@ -8,6 +9,7 @@ interface ComponentCardProps {
 
 const ComponentCard: React.FC<ComponentCardProps> = ({
   title,
+  icon: Icon,
   children,
   className = "",
   desc = "",
@@ -35,9 +37,12 @@ const ComponentCard: React.FC<ComponentCardProps> = ({
       className={`rounded-2xl border ${style.card} ${className}`}
     >
       <div className="px-6 py-5">
-        <h3 className={`text-base font-medium ${style.title}`}>
-          {title}
-        </h3>
+        <div className="flex items-center gap-2">
+          {Icon && <Icon size={20}/>}
+          <h3 className={`text-base font-medium ${style.title}`}>
+            {title}
+          </h3>
+        </div>
 
         {desc && (
           <p className={`mt-1 text-sm ${style.desc}`}>
