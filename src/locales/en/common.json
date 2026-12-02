@@ -961,6 +961,16 @@
       "source": "Källa: Sydvattens flödesmätare, dygnsmedel."
     }
   },
+  "exportMenu": {
+    "button": "Exportera",
+    "comingSoon": "Kommer snart",
+    "formats": {
+      "png": "Bild (PNG)",
+      "csv": "CSV",
+      "excel": "Excel",
+      "pdf": "PDF"
+    }
+  },
   "dateRange": {
     "label": "Välj period",
     "presets": {

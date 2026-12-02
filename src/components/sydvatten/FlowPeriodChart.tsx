@@ -8,6 +8,8 @@ import { isoDate } from "@/hooks/useLatestPowerDate";
 import DateRangePicker, { type DateRangeValue } from "./DateRangePicker";
 import DescriptionModalButton from "../descriptionModal/DescriptionModalButton";
 import { flowPeriodDescription } from "@/data/descriptionData";
+import ExportMenu from "../exportMenu/ExportMenu";
+import { exportChartPng, toFileName } from "@/utils/chartExport";
 
 interface FlowPeriodChartProps {
   /** Kommunens namn som i databasen, t.ex. "Malmö" */
@@ -21,6 +23,7 @@ const DEFAULT_DAYS = 30;
 
 const numberFormat = new Intl.NumberFormat("sv-SE", { maximumFractionDigits: 1 });
 const volumeFormat = new Intl.NumberFormat("sv-SE", { maximumFractionDigits: 0 });
+const periodFormat = new Intl.DateTimeFormat("sv-SE", { day: "numeric", month: "short", year: "numeric" });
 
 /** Lokal dag (00:00) för backendens "date" */
 function toDay(value: string) {
@@ -101,10 +104,24 @@ export default function FlowPeriodChart({ municipality }: FlowPeriodChartProps) 
   const totalVolume = visible.reduce((sum, d) => sum + (d.value * 86_400) / 1_000, 0);
 
   const isLong = visible.length > 60;
+  const chartId = `flow-period-${toFileName(municipality)}`;
+
+  // Sparar diagrammet som bild med kommun och vald period
+  const exportPng = () => {
+    if (!range) return;
+    const period = `${periodFormat.format(range.from)} – ${periodFormat.format(range.to)}`;
+    return exportChartPng({
+      chartId,
+      title: t("municipality.flow.title"),
+      subtitle: `${municipality} · ${period}`,
+      fileName: toFileName("vattenflode", municipality, isoDate(range.from), isoDate(range.to)),
+    });
+  };
 
   const options: ApexOptions = {
     colors: ["#465FFF"],
     chart: {
+      id: chartId,
       fontFamily: "Outfit, sans-serif",
       type: "area",
       height: 300,
@@ -168,12 +185,15 @@ export default function FlowPeriodChart({ municipality }: FlowPeriodChartProps) 
         </div>
 
         {range && (
-          <DateRangePicker
-            value={range}
-            onChange={setPickedRange}
-            minDate={minDate}
-            maxDate={maxDate}
-          />
+          <div className="flex flex-wrap items-center gap-2">
+            <DateRangePicker
+              value={range}
+              onChange={setPickedRange}
+              minDate={minDate}
+              maxDate={maxDate}
+            />
+            <ExportMenu onExportPng={exportPng} />
+          </div>
         )}
       </div>
 

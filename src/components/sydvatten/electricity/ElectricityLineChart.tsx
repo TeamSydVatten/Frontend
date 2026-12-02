@@ -10,6 +10,8 @@ interface ElectricityLineChartProps {
   data: DailyPoint[];
   /** Linjens färg, t.ex. verkets färg. Annars elens gula färg. */
   color?: string;
+  /** Id för ApexCharts, behövs för att kunna exportera diagrammet som bild */
+  chartId?: string;
 }
 
 const electricityColors = {
@@ -21,6 +23,7 @@ const electricityColors = {
 export default function ElectricityLineChart({
   data,
   color = electricityColors.line,
+  chartId,
 }: ElectricityLineChartProps) {
   // Kontrollera att vi har minst två mätningar
   const validPoints = data.filter(
@@ -34,6 +37,7 @@ export default function ElectricityLineChart({
   // Diagrammets inställningar
   const options: ApexOptions = {
     chart: {
+      id: chartId,
       fontFamily: "Outfit, sans-serif",
       type: "line",
       height: 310,
