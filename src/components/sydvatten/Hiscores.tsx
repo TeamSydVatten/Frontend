@@ -166,7 +166,13 @@ function loadAllOnce() {
 }
 
 export default function MunicipalityWaterUsageTable({
+<<<<<<< Updated upstream:src/components/sydvatten/Hiscores.tsx
   title = "Vattenanvändning per capita",
+=======
+  title = "Vattenleverans per capita",
+  variant = "default",
+  buttonVariant = "primary",
+>>>>>>> Stashed changes:src/components/sydvatten/municipalities/MunicipalityUsageTable.tsx
 }: Props) {
   const [year, setYear] = useState(CURRENT_YEAR - 1); // senaste hela året
   const [byYear, setByYear] = useState<Record<number, Row[]>>({});
