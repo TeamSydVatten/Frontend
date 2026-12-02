@@ -34,3 +34,5 @@ export const LAKE_COLORS = {
 
 // Precipitation bars next to the lake level
 export const PRECIPITATION_COLOR = "#93C5FD";
+
+export const TEMPERATURE_COLOR = "#c2410c";

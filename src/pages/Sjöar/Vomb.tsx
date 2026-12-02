@@ -7,11 +7,15 @@ import LakeChart, {
   type LakeSeries,
 } from "@/components/sydvatten/LakeChart";
 import CompareBarChart from "@/components/sydvatten/CompareBarChart";
-import { LAKE_COLORS, PRECIPITATION_COLOR } from "@/utils/chart";
+import { LAKE_COLORS, PRECIPITATION_COLOR, TEMPERATURE_COLOR } from "@/utils/chart";
+import { TEMPERATURE_STATIONS } from "@/utils/tempStations";
+
 
 const LAKE_COLOR = LAKE_COLORS.vomb;
 // Valt år i sjöns färg, tidigare år i grått (gray-400, syns i både ljust och mörkt läge)
 const YEAR_COLORS = [LAKE_COLOR, "#98a2b3", "#98a2b3", "#98a2b3", "#98a2b3"];
+
+const TEMPERATURE_STATION = TEMPERATURE_STATIONS.vomb;
 
 /* ---------- hjälpfunktioner (utanför komponenten) ---------- */
 
@@ -51,12 +55,14 @@ const shiftYears = (d: Date, n: number) =>
 const buildSeries = (
   level: ChartPoint[],
   precip: ChartPoint[],
+  temperature: ChartPoint[],
   from: Date,
   to: Date,
   waterColor = LAKE_COLOR
 ): LakeSeries[] => [
   { name: "Vattennivå", type: "area", color: waterColor, data: inRange(level, from, to) },
   { name: "Nederbörd", type: "bar", color: PRECIPITATION_COLOR, axis: "right", data: inRange(precip, from, to) },
+  { name: "Temperatur", type: "line", color: TEMPERATURE_COLOR, axis: "temperature", data: inRange(temperature, from, to) },
 ];
 
 /* ---------- komponenten ---------- */
@@ -64,6 +70,7 @@ const buildSeries = (
 const Vomb = () => {
   const [level, setLevel] = useState<ChartPoint[]>([]);
   const [precip, setPrecip] = useState<ChartPoint[]>([]);
+  const [temperature, setTemperature] = useState<ChartPoint[]>([]);
   const [error, setError] = useState<string | null>(null);
   
    // Standarddatum, sista datapost
@@ -92,10 +99,28 @@ const Vomb = () => {
       .catch((e) => setError(e.message));
   }, []);
 
+  useEffect(() => {
+  fetchAPI
+    .getTemperaturByStaion(TEMPERATURE_STATION.id).then((res) => {
+      const rows: { t: string; v: number }[] = [];
+      for (const r of res.data) {
+        if (typeof r.temp_mean_c === "number" &&
+          Number.isFinite(r.temp_mean_c)) {
+          rows.push({
+            t: r.measured_on,
+            v: r.temp_mean_c,
+          });
+        }
+      }
+      setTemperature(perDay(rows, "avg"));
+    })
+    .catch((e) => {setError("Temperatur: " + e.message);});
+  }, []);
+
   // Huvuddiagrammet
   const series = useMemo(
-    () => buildSeries(level, precip, range.from, range.to),
-    [level, precip, range]
+    () => buildSeries(level, precip, temperature, range.from, range.to),
+    [level, precip, temperature, range]
   );
 
   // Historiken: samma period, ett år bakåt per rad
@@ -107,10 +132,11 @@ const Vomb = () => {
         return {
           label: String(from.getFullYear()),
           color,
-          series: buildSeries(level, precip, from, to, color),
+          series: buildSeries(level, precip, temperature, from, to, color),
         };
       }),
-    [level, precip, range]
+    [level, precip, temperature, range]
+  
   );
 
   return (<div>
@@ -124,6 +150,10 @@ const Vomb = () => {
       series={series}
       history={history}
     />
+    <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
+      Temperaturkälla: SMHI – {TEMPERATURE_STATION.name}
+      {" "}({TEMPERATURE_STATION.id})
+    </p>
 
 
     <CompareBarChart></CompareBarChart>

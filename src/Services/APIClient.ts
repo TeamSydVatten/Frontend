@@ -4,6 +4,7 @@ import type { PopulationResponse } from "@/types/APItypes";
 import type { YearlyFlowResponse } from "@/types/APItypes";
 import type { DailyFlowResponse } from "@/types/APItypes";
 import type { PrecipitationResponse } from "@/types/APItypes";
+import type { TemperatureResponse } from "@/types/APItypes";
 
 const BASE_URL = "http://localhost:8000";
 
@@ -121,7 +122,7 @@ const fetchAPI = {
     return get(`/flow/municipality/${encodeURIComponent(municipality)}/hourly`);
   },
   getTemperaturByStaion(station: string) {
-    return get(`/temperature/station/${encodeURIComponent(station)}`);
+  return get<TemperatureResponse>(`/temperature/station/${encodeURIComponent(station)}`);
   },
 
   // Fler endpoints lägger du bara till här:

@@ -15,7 +15,7 @@ export interface LakeSeries {
   type: "line" | "area" | "bar";
   data: ChartPoint[];
   color?: string;
-  axis?: "left" | "right"; // standard: left
+  axis?: "left" | "right" | "temperature"; // standard: left
 }
 
 export interface HistoryRow {
@@ -102,18 +102,21 @@ function ChartCore({
     const axisOf = (s: LakeSeries) => s.axis ?? "left";
     const firstLeft = series.find((s) => axisOf(s) === "left")?.name;
     const firstRight = series.find((s) => axisOf(s) === "right")?.name;
+    const firstTemperature = series.find((s) => axisOf(s) === "temperature")?.name;
 
     // Första serien på varje axel äger axeln, övriga delar den
     const yaxis: YAxis[] = series.map((s) => {
-      const isRight = axisOf(s) === "right";
-      const owner = isRight ? firstRight : firstLeft;
-      const isOwner = owner === s.name;
-      const min = isRight ? rightMin : leftMin;
-      const titleText = isRight ? rightLabel : leftLabel;
+
+  const isRight = axisOf(s) === "right";
+  const isTemperature = axisOf(s) === "temperature";
+  const owner = isTemperature ? firstTemperature : isRight ? firstRight : firstLeft;
+  const isOwner = owner === s.name;
+  const min = isTemperature ? undefined : isRight ? rightMin : leftMin;
+  const titleText = isTemperature ? "Temperatur (°C)" : isRight ? rightLabel : leftLabel;
 
       // Lägg bara med nycklar som har ett värde: Apex kan krascha på `undefined`
       const axis: YAxis = {
-        opposite: isRight,
+        opposite: isRight || isTemperature,
         show: isOwner,
         labels: {
           // Apex kan anropa formatteraren med något som inte är ett tal

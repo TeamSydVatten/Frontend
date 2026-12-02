@@ -80,3 +80,17 @@ export interface PrecipitationResponse {
   status: string;
   data: PrecipitationRow[];
 }
+
+export interface TemperatureRow {
+  station_id: string;
+  measured_on: string;
+  temp_mean_c: number | null;
+  quality: string;
+  source_period: string;
+}
+
+export interface TemperatureResponse {
+  status: string;
+  count?: number;
+  data: TemperatureRow[];
+}
