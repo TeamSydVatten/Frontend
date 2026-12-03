@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { IoTrophy } from "react-icons/io5";
 import Button from "@/components/ui/button/Button";
+import { ArrowDownRight, ArrowUpRight} from "lucide-react";
 import {
   Table,
   TableBody,
@@ -37,12 +38,15 @@ type Row = {
   initials: string;
   avatarClassName: string;
   population: number;
-  totalFlow: number;
+  totalFlow: number; // m³
   days: number;
+  prevLpcd: number | null; // liter/person/dygn föregående år
 };
 
 const CURRENT_YEAR = new Date().getFullYear();
 const YEARS = Array.from({ length: 5 }, (_, i) => CURRENT_YEAR - i);
+// Ett år extra bakåt, så äldsta året också har något att jämföra med
+const FETCH_FROM_YEAR = YEARS[YEARS.length - 1] - 1;
 
 const AVATAR_CLASSES = [
   "bg-brand-50 text-brand-500 dark:bg-brand-500/15 dark:text-brand-400",
@@ -135,10 +139,60 @@ function PositionBadge({
   );
 }
 
+// Förändring mot föregående år. Ner = grön pil ner, upp = röd pil upp.
+function ChangeBadge({
+  lpcd,
+  prevLpcd,
+}: {
+  lpcd: number;
+  prevLpcd: number | null;
+}) {
+  if (!prevLpcd || prevLpcd <= 0) {
+    return <span className="text-gray-400 dark:text-gray-500">–</span>;
+  }
+
+  const diff = lpcd - prevLpcd; // liter per person och dygn
+  const pct = Math.round((diff / prevLpcd) * 1000) / 10;
+  const text = `${Math.abs(pct).toLocaleString("sv-SE", {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  })} %`;
+  const title = `${prevLpcd} → ${lpcd} liter/person/dygn (${
+    diff > 0 ? "+" : ""
+  }${diff} l)`;
+
+  if (pct === 0) {
+    return (
+      <span
+        title={title}
+        className="font-medium text-gray-500 dark:text-gray-400"
+      >
+        {text}
+      </span>
+    );
+  }
+
+  const down = pct < 0;
+  const Icon = down ? ArrowDownRight : ArrowUpRight;
+  const color = down
+    ? "text-green-600 dark:text-green-500"
+    : "text-red-600 dark:text-red-500";
+
+  return (
+    <span
+      title={title}
+      className={`inline-flex items-center gap-1 font-medium ${color}`}
+    >
+      <Icon className="size-4" />
+      {text}
+    </span>
+  );
+}
+
 async function loadAll(): Promise<Record<number, Row[]>> {
   const [populationRes, flowRes] = await Promise.all([
     fetchAPI.getPopulationLatest(),
-    fetchAPI.getYearlySum(YEARS[YEARS.length - 1], YEARS[0]),
+    fetchAPI.getYearlySum(FETCH_FROM_YEAR, YEARS[0]),
   ]);
 
   const popByName = new Map<string, number>(
@@ -150,27 +204,46 @@ async function loadAll(): Promise<Record<number, Row[]>> {
     ),
   );
 
+  // kommun -> år -> total (m³)
+  const flowByName = new Map<string, Map<number, number>>();
+  for (const r of flowRes.data) {
+    const key = r.municipality.trim().toUpperCase();
+    const years = flowByName.get(key) ?? new Map<number, number>();
+    years.set(Number(r.year), Number(r.total_sum));
+    flowByName.set(key, years);
+  }
+
   const result: Record<number, Row[]> = {};
   for (const y of YEARS) result[y] = [];
 
   municipalities.forEach((m, i) => {
-    const key = m.name.toUpperCase();
+    const key = m.name.trim().toUpperCase();
     const population = popByName.get(key);
-    if (!population) return;
+    const flows = flowByName.get(key);
+    if (!population || !flows) return;
 
-    for (const r of flowRes.data) {
-      if (r.municipality.toUpperCase() !== key) continue;
-      if (!r.total_sum || r.total_sum <= 0) continue;
+    for (const y of YEARS) {
+      const total = flows.get(y);
+      if (!total || total <= 0) continue;
 
-      /* result[r.year?]?.push({
+      // Pågående år är inte komplett -> ingen jämförelse (visas som "–").
+      // Samma befolkning (senaste) används för båda åren.
+      const prevTotal = flows.get(y - 1);
+      const prevLpcd =
+        y < CURRENT_YEAR && prevTotal && prevTotal > 0
+          ? litersPerCapitaPerDay(prevTotal, population, daysInYear(y - 1))
+          : null;
+
+      result[y].push({
         id: m.id,
         name: m.name,
         initials: m.name.slice(0, 2).toUpperCase(),
         avatarClassName: AVATAR_CLASSES[i % AVATAR_CLASSES.length],
         population,
-        totalFlow: r.total_sum,
-        days: daysInYear(r.year),
-      }); */
+        totalFlow: total,
+        days: daysInYear(y),
+        prevLpcd,
+      });
     }
   });
 
@@ -197,7 +270,6 @@ export default function MunicipalityWaterUsageTable({
 }: Props) {
   const compact = variant === "compact";
   const buttonStyle = buttonVariants[buttonVariant];
-
   const [year, setYear] = useState(CURRENT_YEAR - 1);
   const [byYear, setByYear] = useState<Record<number, Row[]>>({});
   const [loading, setLoading] = useState(true);
@@ -346,6 +418,10 @@ export default function MunicipalityWaterUsageTable({
                   Liter/person/dygn
                 </TableCell>
 
+                <TableCell isHeader className={headerClass}>
+                  {compact ? "Ändring (%)" : "Ändring mot föregående år (%)"}
+                </TableCell>
+
                 {!compact && (
                   <TableCell isHeader className={headerClass}>
                     Nivå
@@ -399,6 +475,10 @@ export default function MunicipalityWaterUsageTable({
                       className={`${cellClass} font-medium text-gray-800 dark:text-white/90`}
                     >
                       {row.lpcd}
+                    </TableCell>
+
+                    <TableCell className={cellClass}>
+                      <ChangeBadge lpcd={row.lpcd} prevLpcd={row.prevLpcd} />
                     </TableCell>
 
                     {!compact && (

@@ -16,11 +16,12 @@ export interface ApiResponse<T> {
   error?: string;
 }
 
-export interface LakeLevelRow { lake: string; date: string; level: number }
-export interface PrecipitationRow { lake: string; date: string; precipitation: number }
+export interface LakeLevelRow { meter_id: string; date: string; water_level: number; is_normal: boolean }
+export interface PrecipitationRow { timestamp: string; precipitation: number; is_predicted: boolean }
 export interface FlowRow { meter_id?: string; municipality?: string; timestamp?: string; date?: string; flow: number }
 export interface FlowAvgRow { municipality: string; date: string; avg_pos: number; avg_neg: number; avg_sum: number }
 export interface FlowTotals { municipality: string; year?: number; total_pos: number; total_neg: number; total_sum: number }
+export interface YearlyFlowTotals extends FlowTotals { year: number }
 export interface NetFlowLatestRow { municipality: string; flow_in: number; flow_out: number; flow_total: number }
 export interface ProductionRow { plant: string; date?: string; timestamp?: string; water_flow: number }
 export interface PowerRow { location: string; timestamp: string; usage: number }
@@ -38,9 +39,9 @@ const LITERS_PER_M3 = 1000;
 export class ApiClient {
   private readonly baseUrl: string;
 
-constructor(baseUrl: string = API_URL) {
-  this.baseUrl = baseUrl;
-}
+  constructor(baseUrl: string = API_URL) {
+    this.baseUrl = baseUrl;
+  }
 
   /* ---------- Grundmetoder ---------- */
 
@@ -164,10 +165,11 @@ constructor(baseUrl: string = API_URL) {
     return { ...res, data: res.data.map(ApiClient.litersToM3) };
   }
 
-  /** Total summa levererat vatten per kommun och år. Returnerar m³ (konverterat från liter). */
+  /** Total summa levererat vatten per kommun och år, i m³ (konverterat från liter). Rader: { municipality, year, total_pos, total_neg, total_sum } */
   async getYearlySum(fromYear: number, toYear: number) {
-    const res = await this.request<FlowTotals>(`/flow/period/yearly/sum${ApiClient.years(fromYear, toYear)}`);
-    return { ...res, data: res.data.map(ApiClient.litersToM3) };
+    const res = await this.request<YearlyFlowTotals>(`/flow/period/yearly/sum${ApiClient.years(fromYear, toYear)}`);
+    const data: YearlyFlowTotals[] = res.data.map((row) => ApiClient.litersToM3<YearlyFlowTotals>(row));
+    return { ...res, data };
   }
 
   /* ---------- Production ---------- */
