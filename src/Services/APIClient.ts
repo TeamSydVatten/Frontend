@@ -121,10 +121,19 @@ const fetchAPI = {
   getFlowByMunicipality(municipality: string) {
     return get(`/flow/municipality/${encodeURIComponent(municipality)}/hourly`);
   },
-  getTemperaturByStaion(station: string) {
-  return get<TemperatureResponse>(`/temperature/station/${encodeURIComponent(station)}`);
+  getTemperaturByStaion(
+  station: string,
+  fromDate: string,
+  toDate: string
+  ) {
+  const qs = new URLSearchParams({
+    from_date: fromDate,
+    to_date: toDate,
+  });
+    return get<TemperatureResponse>(
+    `/temperature/station/${encodeURIComponent(station)}/period/daily/avg?${qs}`
+    );
   },
-
   // Fler endpoints lägger du bara till här:
   // getData(name: string) { return get(`/flow/data/${encodeURIComponent(name)}`); },
 };

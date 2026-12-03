@@ -97,9 +97,17 @@ const Ringsjon= () => {
       .catch((e) => setError(e.message));
   }, []);
 
+   // Temperatur: medelvärde per dag
   useEffect(() => {
-  fetchAPI
-    .getTemperaturByStaion(TEMPERATURE_STATION.id).then((res) => {
+    const fromDate = "2000-01-01";
+    const toDate = new Date().toLocaleDateString("sv-SE");
+
+    fetchAPI
+      .getTemperaturByStaion(
+      TEMPERATURE_STATION.id,
+      fromDate,
+      toDate)
+    .then((res) => {
       const rows: { t: string; v: number }[] = [];
       for (const r of res.data) {
         if (typeof r.temp_mean_c === "number" &&
@@ -112,7 +120,9 @@ const Ringsjon= () => {
       }
       setTemperature(perDay(rows, "avg"));
     })
-    .catch((e) => {setError("Temperatur: " + e.message);});
+    .catch((e) => {
+      setError("Temperatur: " + e.message);
+    });
   }, []);
 
   // Huvuddiagrammet
