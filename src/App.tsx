@@ -45,6 +45,8 @@ export default function App() {
             <Route path="/flowoverview" element={<FlowOverview/>}/>
             <Route path="/production" element={<Production/>}/>
             <Route path="/specificMunicipality" element={<SpecificMunicipalityView/>}/>
+            <Route path="/sustainabilityPage" element={<SustainabilityPage/>}/>
+            
             
             <Route path="/sustainabilityPage" element={<SustainabilityPage/>}/>
             {/* Others Page */}

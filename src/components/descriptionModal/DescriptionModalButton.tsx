@@ -6,7 +6,7 @@ import type { DataDescription } from "@/types/description"
 
 interface Props {
   data: DataDescription
-  variant?: "primary" | "outline" | "yellow"
+  variant?: "primary" | "outline" | "yellow" | "nature"
 }
 
 const DescriptionModalButton = ({ data, variant = "primary" }: Props) => {
