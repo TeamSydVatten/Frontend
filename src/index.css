@@ -259,7 +259,7 @@
       135deg,
       #052b15 0%,
       #072512 45%,
-      #074420 100%
+      #001a0b 100%
     );
 }
 
@@ -267,10 +267,6 @@
   opacity: 0.015;
 }
 
-<<<<<<< HEAD
->>>>>>> Stashed changes
-=======
->>>>>>> 4eb81e9d58e0d8984885704d1568cef1fcb837d4
 /*
   The default border color has changed to `currentColor` in Tailwind CSS v4,
   so we've added these compatibility styles to make sure everything still
