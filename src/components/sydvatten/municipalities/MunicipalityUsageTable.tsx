@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { IoTrophy} from "react-icons/io5";
+import { IoTrophy } from "react-icons/io5";
 import Button from "@/components/ui/button/Button";
 import {
   Table,
@@ -11,11 +11,24 @@ import {
 import { HorizontalSlideIcon } from "@/icons";
 import fetchAPI from "@/APIservices/APIClient";
 import { municipalities } from "@/data/municipalities";
-import DescriptionModalButton from "../descriptionModal/DescriptionModalButton";
+import DescriptionModalButton from "../../descriptionModal/DescriptionModalButton";
 import { nodataDescription } from "@/data/descriptionData";
 
 type Props = {
   title?: string;
+  variant?: "default" | "compact";
+  buttonVariant?: "primary" | "nature";
+};
+
+const buttonVariants = {
+  primary: {
+    active: "bg-brand-500 text-white hover:bg-brand-600",
+    inactive: "bg-gray-100 text-gray-600 hover:bg-gray-200",
+  },
+  nature: {
+    active: "bg-green-700 text-white hover:bg-green-800",
+    inactive: "bg-green-100 text-green-800 hover:bg-green-200",
+  },
 };
 
 type Row = {
@@ -24,12 +37,11 @@ type Row = {
   initials: string;
   avatarClassName: string;
   population: number;
-  totalFlow: number; // m³ under perioden
-  days: number; // antal dagar perioden omfattar
+  totalFlow: number;
+  days: number;
 };
 
 const CURRENT_YEAR = new Date().getFullYear();
-// De fem senaste åren, senaste först
 const YEARS = Array.from({ length: 5 }, (_, i) => CURRENT_YEAR - i);
 
 const AVATAR_CLASSES = [
@@ -42,14 +54,12 @@ const AVATAR_CLASSES = [
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
-// Antal dagar mellan två datum, inklusive båda ändar (UTC, så sommartid inte påverkar)
 function daysBetween(from: string, to: string): number {
   const start = Date.parse(`${from}T00:00:00Z`);
   const end = Date.parse(`${to}T00:00:00Z`);
   return Math.round((end - start) / MS_PER_DAY) + 1;
 }
 
-// Pågående år klipps vid i dag
 function daysInYear(year: number): number {
   const from = `${year}-01-01`;
   const fullYearEnd = `${year}-12-31`;
@@ -57,7 +67,6 @@ function daysInYear(year: number): number {
   return daysBetween(from, today < fullYearEnd ? today : fullYearEnd);
 }
 
-// Liter per person och dygn
 const litersPerCapitaPerDay = (
   totalFlow: number,
   population: number,
@@ -71,12 +80,14 @@ const getStatus = (lpcd: number) => {
       className:
         "bg-green-50 text-green-600 dark:bg-green-500/15 dark:text-green-500",
     };
+
   if (lpcd < 180)
     return {
       label: "Medel",
       className:
         "bg-yellow-50 text-yellow-600 dark:bg-yellow-500/15 dark:text-yellow-500",
     };
+
   return {
     label: "Hög",
     className: "bg-red-50 text-red-600 dark:bg-red-500/15 dark:text-red-500",
@@ -84,13 +95,28 @@ const getStatus = (lpcd: number) => {
 };
 
 const medalColors: Record<number, string> = {
-  1: "text-yellow-500", // guld
-  2: "text-gray-400", // silver
-  3: "text-orange-700", // brons
+  1: "text-yellow-500",
+  2: "text-gray-400",
+  3: "text-orange-700",
 };
 
-function PositionBadge({ position }: { position: number }) {
+function PositionBadge({
+  position,
+  compact,
+}: {
+  position: number;
+  compact: boolean;
+}) {
   const color = medalColors[position];
+
+  if (compact) {
+    return (
+      <span className="text-xs font-medium text-gray-600 dark:text-gray-400">
+        {position}
+      </span>
+    );
+  }
+
   if (color) {
     return (
       <span className="inline-flex items-center gap-1.5">
@@ -101,6 +127,7 @@ function PositionBadge({ position }: { position: number }) {
       </span>
     );
   }
+
   return (
     <span className="pl-6.5 text-sm text-gray-500 dark:text-gray-400">
       {position}
@@ -108,11 +135,6 @@ function PositionBadge({ position }: { position: number }) {
   );
 }
 
-const headerClass =
-  "py-3 text-start text-xs font-medium text-gray-500 dark:text-gray-400";
-const cellClass = "py-3 text-sm text-gray-500 dark:text-gray-400";
-
-// Hämtar allt på en gång: rader per år, { 2025: Row[], 2024: Row[], ... }
 async function loadAll(): Promise<Record<number, Row[]>> {
   const [populationRes, flowRes] = await Promise.all([
     fetchAPI.getPopulationLatest(),
@@ -121,7 +143,10 @@ async function loadAll(): Promise<Record<number, Row[]>> {
 
   const popByName = new Map<string, number>(
     populationRes.data.map(
-      (r) => [r.municipality.trim().toUpperCase(), r.population] as [string, number],
+      (r) => [
+        r.municipality.trim().toUpperCase(),
+        r.population,
+      ] as [string, number],
     ),
   );
 
@@ -129,13 +154,12 @@ async function loadAll(): Promise<Record<number, Row[]>> {
   for (const y of YEARS) result[y] = [];
 
   municipalities.forEach((m, i) => {
-    const key = m.name.toUpperCase(); // backend lagrar versaler
+    const key = m.name.toUpperCase();
     const population = popByName.get(key);
     if (!population) return;
 
     for (const r of flowRes.data) {
       if (r.municipality.toUpperCase() !== key) continue;
-      // hoppa över kommuner/år utan mätdata, annars hamnar de på plats 1
       if (!r.total_sum || r.total_sum <= 0) continue;
 
       result[r.year]?.push({
@@ -153,26 +177,31 @@ async function loadAll(): Promise<Record<number, Row[]>> {
   return result;
 }
 
-// Delar anropet mellan alla som frågar (t.ex. StrictModes dubbla effekt i dev)
 let loadAllPromise: Promise<Record<number, Row[]>> | null = null;
+
 function loadAllOnce() {
   if (!loadAllPromise) {
     loadAllPromise = loadAll().catch((err) => {
-      loadAllPromise = null; // tillåt nytt försök efter fel
+      loadAllPromise = null;
       throw err;
     });
   }
+
   return loadAllPromise;
 }
 
 export default function MunicipalityWaterUsageTable({
   title = "Vattenanvändning per capita",
+  variant = "default",
+  buttonVariant = "primary",
 }: Props) {
-  const [year, setYear] = useState(CURRENT_YEAR - 1); // senaste hela året
+  const compact = variant === "compact";
+  const buttonStyle = buttonVariants[buttonVariant];
+
+  const [year, setYear] = useState(CURRENT_YEAR - 1);
   const [byYear, setByYear] = useState<Record<number, Row[]>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  // true = lägst först (bäst placering överst)
   const [ascending, setAscending] = useState(true);
 
   useEffect(() => {
@@ -192,13 +221,11 @@ export default function MunicipalityWaterUsageTable({
     return () => {
       cancelled = true;
     };
-  }, []); // en gång: årsbyte gör inga anrop
+  }, []);
 
   const data = byYear[year] ?? [];
 
   const rows = useMemo(() => {
-    // Placeringen räknas alltid på lägst förbrukning = plats 1,
-    // oavsett hur tabellen är sorterad just nu
     const ranked = data
       .map((m) => ({
         ...m,
@@ -210,20 +237,44 @@ export default function MunicipalityWaterUsageTable({
     return ascending ? ranked : [...ranked].reverse();
   }, [data, ascending]);
 
+  const headerClass = compact
+    ? "py-2 text-start text-[11px] font-medium text-gray-500 dark:text-gray-400"
+    : "py-3 text-start text-xs font-medium text-gray-500 dark:text-gray-400";
+
+  const cellClass = compact
+    ? "py-2 text-xs text-gray-500 dark:text-gray-400"
+    : "py-3 text-sm text-gray-500 dark:text-gray-400";
+
   return (
-    <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white px-4 pt-4 pb-3 sm:px-6 dark:border-gray-800 dark:bg-white/3">
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        
+    <div
+      className={`overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 ${
+        compact
+          ? "px-3 pt-3 pb-2 sm:px-4"
+          : "px-4 pt-4 pb-3 sm:px-6"
+      }`}
+    >
+      <div
+        className={`flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between ${
+          compact ? "mb-3" : "mb-4"
+        }`}
+      >
         <div>
-          <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
+          <h3
+            className={`font-semibold text-gray-800 dark:text-white/90 ${
+              compact ? "text-base" : "text-lg"
+            }`}
+          >
             {title}
           </h3>
-          <p className="text-sm text-gray-500 dark:text-gray-400">
-            Liter per person och dygn, {year}  {year === CURRENT_YEAR && " (pågående år, hittills)"}
+
+          <p
+            className={`text-gray-500 dark:text-gray-400 ${
+              compact ? "text-xs" : "text-sm"
+            }`}
+          >
+            Liter per person och dygn, {year}
+            {year === CURRENT_YEAR && " (pågående år, hittills)"}
           </p>
-          <div className="mt-4 flex flex-wrap items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
-            
-          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -232,25 +283,37 @@ export default function MunicipalityWaterUsageTable({
               key={y}
               size="sm"
               variant={y === year ? "primary" : "outline"}
+              className={`rounded-lg px-3 py-2 text-sm transition-colors ${
+                y === year ? buttonStyle.active : buttonStyle.inactive
+              }`}
               onClick={() => setYear(y)}
             >
               {y}
               {y === CURRENT_YEAR ? "*" : ""}
             </Button>
           ))}
+
           <Button
+            size="sm"
             variant="outline"
+            className={`rounded-lg transition-colors ${buttonStyle.inactive}`}
             onClick={() => setAscending((prev) => !prev)}
           >
-            <HorizontalSlideIcon />
+            {!compact && <HorizontalSlideIcon />}
             {ascending ? "Lägst först" : "Högst först"}
           </Button>
-            <DescriptionModalButton data={nodataDescription}/>
+
+          <DescriptionModalButton data={nodataDescription} variant={buttonVariant}/>
         </div>
       </div>
 
-      {loading && <div className="py-6 text-sm text-gray-500">Laddar...</div>}
-      {error && <div className="py-6 text-sm text-red-500">{error}</div>}
+      {loading && (
+        <div className="py-6 text-sm text-gray-500">Laddar...</div>
+      )}
+
+      {error && (
+        <div className="py-6 text-sm text-red-500">{error}</div>
+      )}
 
       {!loading && !error && rows.length === 0 && (
         <div className="py-6 text-sm text-gray-500">
@@ -263,49 +326,90 @@ export default function MunicipalityWaterUsageTable({
           <Table>
             <TableHeader className="border-y border-gray-100 dark:border-gray-800">
               <TableRow>
-                <TableCell isHeader className={headerClass}>Placering</TableCell>
-                <TableCell isHeader className={headerClass}>Kommun</TableCell>
-                <TableCell isHeader className={headerClass}>Invånare</TableCell>
-                <TableCell isHeader className={headerClass}>Total (m³)</TableCell>
-                <TableCell isHeader className={headerClass}>Liter/person/dygn</TableCell>
-                <TableCell isHeader className={headerClass}>Nivå</TableCell>
+                <TableCell isHeader className={headerClass}>
+                  Placering
+                </TableCell>
+
+                <TableCell isHeader className={headerClass}>
+                  Kommun
+                </TableCell>
+
+                <TableCell isHeader className={headerClass}>
+                  Invånare
+                </TableCell>
+
+                <TableCell isHeader className={headerClass}>
+                  Total (m³)
+                </TableCell>
+
+                <TableCell isHeader className={headerClass}>
+                  Liter/person/dygn
+                </TableCell>
+
+                {!compact && (
+                  <TableCell isHeader className={headerClass}>
+                    Nivå
+                  </TableCell>
+                )}
               </TableRow>
             </TableHeader>
 
             <TableBody className="divide-y divide-gray-100 dark:divide-gray-800">
               {rows.map((row) => {
                 const status = getStatus(row.lpcd);
+
                 return (
                   <TableRow key={row.id}>
-                    <TableCell className="py-3">
-                      <PositionBadge position={row.position} />
+                    <TableCell className={cellClass}>
+                      <PositionBadge
+                        position={row.position}
+                        compact={compact}
+                      />
                     </TableCell>
-                    <TableCell className="py-3">
-                      <div className="flex items-center gap-3">
+
+                    <TableCell className={cellClass}>
+                      <div className="flex items-center gap-2">
+                        {!compact && (
+                          <span
+                            className={`flex size-9 items-center justify-center rounded-full text-xs font-medium ${row.avatarClassName}`}
+                          >
+                            {row.initials}
+                          </span>
+                        )}
+
                         <span
-                          className={`flex size-9 items-center justify-center rounded-full text-xs font-medium ${row.avatarClassName}`}
+                          className={`font-medium text-gray-800 dark:text-white/90 ${
+                            compact ? "text-xs" : "text-sm"
+                          }`}
                         >
-                          {row.initials}
-                        </span>
-                        <span className="text-sm font-medium text-gray-800 dark:text-white/90">
                           {row.name}
                         </span>
                       </div>
                     </TableCell>
+
                     <TableCell className={cellClass}>
                       {row.population.toLocaleString("sv-SE")}
                     </TableCell>
+
                     <TableCell className={cellClass}>
                       {Math.round(row.totalFlow).toLocaleString("sv-SE")}
                     </TableCell>
-                    <TableCell className={cellClass}>{row.lpcd}</TableCell>
-                    <TableCell className="py-3">
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-xs font-medium ${status.className}`}
-                      >
-                        {status.label}
-                      </span>
+
+                    <TableCell
+                      className={`${cellClass} font-medium text-gray-800 dark:text-white/90`}
+                    >
+                      {row.lpcd}
                     </TableCell>
+
+                    {!compact && (
+                      <TableCell className="py-3">
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-xs font-medium ${status.className}`}
+                        >
+                          {status.label}
+                        </span>
+                      </TableCell>
+                    )}
                   </TableRow>
                 );
               })}

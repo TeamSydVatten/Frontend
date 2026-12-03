@@ -1,131 +1,289 @@
-import type { LakeLevelResponse } from "@/types/APItypes";
-import type { NetFlowResponse } from "@/types/APItypes";
-import type { PopulationResponse } from "@/types/APItypes";
-import type { YearlyFlowResponse } from "@/types/APItypes";
-import type { DailyFlowResponse } from "@/types/APItypes";
-import type { PrecipitationResponse } from "@/types/APItypes";
+// ApiClient – en metod per endpoint i den nya API-specen.
+// Backend svarar alltid HTTP 200 och lägger den riktiga statusen i body.status.
 
-const BASE_URL = "http://localhost:8000";
+export const API_URL = "http://localhost:8000";
 
-async function get<T>(path: string): Promise<T> {
-  const res = await fetch(`${BASE_URL}${path}`);
-  if (!res.ok) throw new Error(`Status ${res.status} för ${path}`);
+/* ------------------------------------------------------------------ */
+/* Typer                                                               */
+/* OBS: radtyperna är antaganden utifrån fältnamn i den gamla koden.   */
+/* Justera efter vad backend faktiskt returnerar.                      */
+/* ------------------------------------------------------------------ */
 
-  const body = await res.json();
-  if (body?.status && body.status !== "200") {
-    throw new Error(body.error ?? `API-fel ${body.status} för ${path}`);
-  }
-  return body as T;
+export interface ApiResponse<T> {
+  status: string;
+  count?: number;
+  data: T[];
+  error?: string;
 }
 
+export interface LakeLevelRow { lake: string; date: string; level: number }
+export interface PrecipitationRow { lake: string; date: string; precipitation: number }
+export interface FlowRow { meter_id?: string; municipality?: string; timestamp?: string; date?: string; flow: number }
+export interface FlowAvgRow { municipality: string; date: string; avg_pos: number; avg_neg: number; avg_sum: number }
+export interface FlowTotals { municipality: string; year?: number; total_pos: number; total_neg: number; total_sum: number }
+export interface NetFlowLatestRow { municipality: string; flow_in: number; flow_out: number; flow_total: number }
+export interface ProductionRow { plant: string; date?: string; timestamp?: string; water_flow: number }
+export interface PowerRow { location: string; timestamp: string; usage: number }
+export interface PopulationRow { municipality: string; year: number; population: number }
+export interface TemperatureRow { station: string; date?: string; timestamp?: string; temperature: number }
 
-// Backendens /flow/sum/... returnerar liter (L/s × 3600 per timme, summerat).
-// Frontend räknar i m³, så vi delar med 1000 här.
+export const PLANTS = ["Vombverket", "Ringsjöverket"] as const;
+
 const LITERS_PER_M3 = 1000;
 
-type FlowTotals = { total_pos: number; total_neg: number; total_sum: number };
+/* ------------------------------------------------------------------ */
+/* Klass                                                               */
+/* ------------------------------------------------------------------ */
 
-function litersToM3<T extends FlowTotals>(row: T): T {
-  return {
-    ...row,
-    total_pos: Number(row.total_pos) / LITERS_PER_M3,
-    total_neg: Number(row.total_neg) / LITERS_PER_M3,
-    total_sum: Number(row.total_sum) / LITERS_PER_M3,
-  };
+export class ApiClient {
+  private readonly baseUrl: string;
+
+constructor(baseUrl: string = API_URL) {
+  this.baseUrl = baseUrl;
 }
 
-const fetchAPI = {
-  // OBS: backend returnerar max 1000 rader (LIMIT 1000)
-  getData() {
-    return get("/flow/data");
-  },
+  /* ---------- Grundmetoder ---------- */
 
-  // Alla timvärden för kommunens mätare (kan bli mycket data)
-  getMunicipality(name: string) {
-    return get(`/flow/municipality/${encodeURIComponent(name)}/hourly`);
-  },
+  private async request<T>(path: string): Promise<ApiResponse<T>> {
+    const res = await fetch(`${this.baseUrl}${path}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status} för ${path}`);
 
-  /**
-   * Dagligt medelflöde (L/s) för en kommun: avg_pos, avg_neg och
-   * avg_sum (netto = PLUS − MINUS). from/to = "YYYY-MM-DD".
-   */
-  getMunicipalityDailyFlow(municipality: string, fromDate: string, toDate: string) {
-    const qs = new URLSearchParams({ from_date: fromDate, to_date: toDate });
-    return get<DailyFlowResponse>(
-      `/flow/period/municipality/${encodeURIComponent(municipality)}/daily?${qs}`,
+    const body = await res.json();
+    if (body?.status && String(body.status) !== "200") {
+      throw new Error(body.error ?? `API-fel ${body.status} för ${path}`);
+    }
+    return body as ApiResponse<T>;
+  }
+
+  private static enc(value: string | number): string {
+    return encodeURIComponent(String(value));
+  }
+
+  /** ?from_date=...&to_date=... (dag: YYYY-MM-DD, månad: YYYY-MM) */
+  private static dates(fromDate: string, toDate: string): string {
+    return `?${new URLSearchParams({ from_date: fromDate, to_date: toDate })}`;
+  }
+
+  private static years(fromYear: number, toYear: number): string {
+    return `?${new URLSearchParams({ from_year: String(fromYear), to_year: String(toYear) })}`;
+  }
+
+  /** Backend räknar i liter, frontend i m³. */
+  static litersToM3<T extends { total_pos: number; total_neg: number; total_sum: number }>(row: T): T {
+    return {
+      ...row,
+      total_pos: Number(row.total_pos) / LITERS_PER_M3,
+      total_neg: Number(row.total_neg) / LITERS_PER_M3,
+      total_sum: Number(row.total_sum) / LITERS_PER_M3,
+    };
+  }
+
+  /* ---------- Test ---------- */
+
+  /** GET / – testa databasen */
+  testDatabase() {
+    return this.request<unknown>("/");
+  }
+
+  /* ---------- Level ---------- */
+
+  /** Alla level-värden för en sjö */
+  getLakeLevel(lake: string) {
+    return this.request<LakeLevelRow>(`/level/lake/${ApiClient.enc(lake)}`);
+  }
+
+  /** Level-värden inom period för en sjö */
+  getLakeLevelPeriod(lake: string, fromDate: string, toDate: string) {
+    return this.request<LakeLevelRow>(
+      `/level/lake/${ApiClient.enc(lake)}/period${ApiClient.dates(fromDate, toDate)}`,
     );
-  },
+  }
 
-  getAllMeters() {
-    return get(`/flow/meters`);
-  },
+  /** All level-data inom period (alla sjöar) */
+  getLevelPeriod(fromDate: string, toDate: string) {
+    return this.request<LakeLevelRow>(`/level/period${ApiClient.dates(fromDate, toDate)}`);
+  }
 
-  /** Nettoflöde per kommun och år, i m³ */
-  async getNetFlowYearly(fromYear: number, toYear: number) {
-    const qs = new URLSearchParams({
-      from_year: String(fromYear),
-      to_year: String(toYear),
-    });
-    const res = await get<YearlyFlowResponse>(`/flow/sum/yearly?${qs}`);
-    return { ...res, data: res.data.map(litersToM3) };
-  },
+  /** Senaste level-värdet för alla sjöar */
+  getLevelLatest() {
+    return this.request<LakeLevelRow>("/level/latest");
+  }
 
-  /** Nettoflöde för en kommun under en period, i m³ */
-  async getNetFlow(municipality: string, fromDate: string, toDate: string) {
-    const qs = new URLSearchParams({ from_date: fromDate, to_date: toDate });
-    const res = await get<NetFlowResponse>(
-      `/flow/sum/period/municipality/${encodeURIComponent(municipality)}?${qs}`,
+  /* ---------- Flow ---------- */
+
+  /** Alla mätare från flowmaster */
+  getMeters() {
+    return this.request<string>("/flow/meters");
+  }
+
+  /** Timmedel för kommun, L/s. OBS: PLUS/MINUS-skillnad måste räknas ut. */
+  getMunicipalityHourlyAvg(municipality: string, fromDate: string, toDate: string) {
+    return this.request<FlowAvgRow>(
+      `/flow/municipality/${ApiClient.enc(municipality)}/period/hourly/avg${ApiClient.dates(fromDate, toDate)}`,
     );
-    return { ...res, data: res.data.map(litersToM3) };
-  },
+  }
 
-  getAllPopulations() {
-    return get(`/population/data/`)
-  },
-  
-  getMeterByID(meter_id : string) {
-    return get(`/flow/meter/${encodeURIComponent(meter_id)}`)
-  },
-
-  getLakeLevel(name: string) {
-  return get<LakeLevelResponse>(`/level/lake/${encodeURIComponent(name)}`);
-},
-
-  getLakePrecipitation(name : string){
-    return get<PrecipitationResponse>(`/precipitation/lake/${encodeURIComponent(name)}`)
-  },
-
-  // OBS: skickar ALL eldata (~350 000 rader med 5-årsdatan). Använd hellre getPowerPeriod.
-  getPowerData(){
-    return get(`/power/data`)
-  },
-
-  /** Elförbrukning per timme och plats för en period. from/to = "YYYY-MM-DD" */
-  getPowerPeriod(fromDate: string, toDate: string) {
-    const qs = new URLSearchParams({ from_date: fromDate, to_date: toDate });
-    return get<{ status: string; count: number; data: { location: string; timestamp: string; usage: number }[] }>(
-      `/power/period?${qs}`,
+  /** Dagsmedel för kommun, L/s */
+  getMunicipalityDailyAvg(municipality: string, fromDate: string, toDate: string) {
+    return this.request<FlowAvgRow>(
+      `/flow/municipality/${ApiClient.enc(municipality)}/period/daily/avg${ApiClient.dates(fromDate, toDate)}`,
     );
-  },
+  }
 
-   getPopulationLatest() {
-    return get<PopulationResponse>("/population/data/latest");
-  },
+  /** Månadsmedel för kommun, L/s (YYYY-MM) */
+  getMunicipalityMonthlyAvg(municipality: string, fromMonth: string, toMonth: string) {
+    return this.request<FlowAvgRow>(
+      `/flow/municipality/${ApiClient.enc(municipality)}/period/monthly/avg${ApiClient.dates(fromMonth, toMonth)}`,
+    );
+  }
 
-  /** Befolkning per år (från SCB) för en kommun, t.ex. "Malmö" */
+  /** Summa per dag för kommun, liter */
+  getMunicipalityDailySum(municipality: string, fromDate: string, toDate: string) {
+    return this.request<FlowTotals>(
+      `/flow/municipality/${ApiClient.enc(municipality)}/period/daily/sum${ApiClient.dates(fromDate, toDate)}`,
+    );
+  }
+
+  /** Summa per månad för kommun, liter (YYYY-MM) */
+  getMunicipalityMonthlySum(municipality: string, fromMonth: string, toMonth: string) {
+    return this.request<FlowTotals>(
+      `/flow/municipality/${ApiClient.enc(municipality)}/period/monthly/sum${ApiClient.dates(fromMonth, toMonth)}`,
+    );
+  }
+
+  /** Senaste flödet (in, ut, total) för kommun, L/s */
+  getMunicipalityLatest(municipality: string) {
+    return this.request<NetFlowLatestRow>(`/flow/municipality/${ApiClient.enc(municipality)}/latest`);
+  }
+
+  /** Total summa levererat vatten för kommun under period. Returnerar m³ (konverterat från liter). */
+  async getMunicipalityPeriodSum(municipality: string, fromDate: string, toDate: string) {
+    const res = await this.request<FlowTotals>(
+      `/flow/municipality/${ApiClient.enc(municipality)}/period/sum${ApiClient.dates(fromDate, toDate)}`,
+    );
+    return { ...res, data: res.data.map(ApiClient.litersToM3) };
+  }
+
+  /** Total summa levererat vatten per kommun och år. Returnerar m³ (konverterat från liter). */
+  async getYearlySum(fromYear: number, toYear: number) {
+    const res = await this.request<FlowTotals>(`/flow/period/yearly/sum${ApiClient.years(fromYear, toYear)}`);
+    return { ...res, data: res.data.map(ApiClient.litersToM3) };
+  }
+
+  /* ---------- Production ---------- */
+
+  /** Senaste produktionsdatapunkten för båda verken, L/s */
+  getProductionLatest() {
+    return this.request<ProductionRow>("/production/latest");
+  }
+
+  getProductionHourlyAvg(plant: string, fromDate: string, toDate: string) {
+    return this.request<ProductionRow>(
+      `/production/plant/${ApiClient.enc(plant)}/period/hourly/avg${ApiClient.dates(fromDate, toDate)}`,
+    );
+  }
+
+  getProductionDailyAvg(plant: string, fromDate: string, toDate: string) {
+    return this.request<ProductionRow>(
+      `/production/plant/${ApiClient.enc(plant)}/period/daily/avg${ApiClient.dates(fromDate, toDate)}`,
+    );
+  }
+
+  getProductionDailySum(plant: string, fromDate: string, toDate: string) {
+    return this.request<ProductionRow>(
+      `/production/plant/${ApiClient.enc(plant)}/period/daily/sum${ApiClient.dates(fromDate, toDate)}`,
+    );
+  }
+
+  /* ---------- Precipitation ---------- */
+
+  getPrecipitation(lake: string) {
+    return this.request<PrecipitationRow>(`/precipitation/lake/${ApiClient.enc(lake)}`);
+  }
+
+  getPrecipitationPeriod(lake: string, fromDate: string, toDate: string) {
+    return this.request<PrecipitationRow>(
+      `/precipitation/lake/${ApiClient.enc(lake)}/period${ApiClient.dates(fromDate, toDate)}`,
+    );
+  }
+
+  /* ---------- Power ---------- */
+
+  getPowerHourlySum(location: string, fromDate: string, toDate: string) {
+    return this.request<PowerRow>(
+      `/power/location/${ApiClient.enc(location)}/period/hourly/sum${ApiClient.dates(fromDate, toDate)}`,
+    );
+  }
+
+  getPowerDailyAvg(location: string, fromDate: string, toDate: string) {
+    return this.request<PowerRow>(
+      `/power/location/${ApiClient.enc(location)}/period/daily/avg${ApiClient.dates(fromDate, toDate)}`,
+    );
+  }
+
+  /** YYYY-MM */
+  getPowerMonthlyAvg(location: string, fromMonth: string, toMonth: string) {
+    return this.request<PowerRow>(
+      `/power/location/${ApiClient.enc(location)}/period/monthly/avg${ApiClient.dates(fromMonth, toMonth)}`,
+    );
+  }
+
+  getPowerDailySum(location: string, fromDate: string, toDate: string) {
+    return this.request<PowerRow>(
+      `/power/location/${ApiClient.enc(location)}/period/daily/sum${ApiClient.dates(fromDate, toDate)}`,
+    );
+  }
+
+  /** YYYY-MM */
+  getPowerMonthlySum(location: string, fromMonth: string, toMonth: string) {
+    return this.request<PowerRow>(
+      `/power/location/${ApiClient.enc(location)}/period/monthly/sum${ApiClient.dates(fromMonth, toMonth)}`,
+    );
+  }
+
+  /** Total elanvändning per år för alla platser */
+  getPowerYearlySum(fromYear: number, toYear: number) {
+    return this.request<PowerRow>(`/power/period/yearly/sum${ApiClient.years(fromYear, toYear)}`);
+  }
+
+  /* ---------- Population ---------- */
+
+  getPopulation() {
+    return this.request<PopulationRow>("/population/data");
+  }
+
+  getPopulationLatest() {
+    return this.request<PopulationRow>("/population/latest");
+  }
+
   getPopulationByMunicipality(municipality: string) {
-    return get<PopulationResponse>(`/population/municipality/${encodeURIComponent(municipality)}`);
-  },
+    return this.request<PopulationRow>(`/population/municipality/${ApiClient.enc(municipality)}`);
+  }
 
-  getFlowByMunicipality(municipality: string) {
-    return get(`/flow/municipality/${encodeURIComponent(municipality)}/hourly`);
-  },
-  getTemperaturByStaion(station: string) {
-    return get(`/temperature/station/${encodeURIComponent(station)}`);
-  },
+  getPopulationByMunicipalityLatest(municipality: string) {
+    return this.request<PopulationRow>(`/population/municipality/${ApiClient.enc(municipality)}/latest`);
+  }
 
-  // Fler endpoints lägger du bara till här:
-  // getData(name: string) { return get(`/flow/data/${encodeURIComponent(name)}`); },
-};
+  /* ---------- Temperature ---------- */
 
-export default fetchAPI;
+  getTemperatureLatest(station: string) {
+    return this.request<TemperatureRow>(`/temperature/station/${ApiClient.enc(station)}/latest`);
+  }
+
+  getTemperatureDailyAvg(station: string, fromDate: string, toDate: string) {
+    return this.request<TemperatureRow>(
+      `/temperature/station/${ApiClient.enc(station)}/period/daily/avg${ApiClient.dates(fromDate, toDate)}`,
+    );
+  }
+
+  /** YYYY-MM */
+  getTemperatureMonthlyAvg(station: string, fromMonth: string, toMonth: string) {
+    return this.request<TemperatureRow>(
+      `/temperature/station/${ApiClient.enc(station)}/period/monthly/avg${ApiClient.dates(fromMonth, toMonth)}`,
+    );
+  }
+}
+
+/** Färdig instans att importera: import api from "@/api/ApiClient" */
+const api = new ApiClient();
+export default api;
