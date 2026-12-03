@@ -154,7 +154,7 @@ function StatCard({
       <CardContent className="p-5">
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-sm text-muted-foreground">{title}</p>
+            <p className="mt-2 text-sm text-muted-foreground">{title}</p>
 
             <div className="mt-2 flex items-baseline gap-1">
               <span className="text-3xl font-semibold">{value}</span>
@@ -167,7 +167,7 @@ function StatCard({
           </div>
 
           <div
-            className={`rounded-lg p-2 ${
+            className={`rounded-lg p-2 mt-2 ${
               variant === "success"
                 ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
                 : "bg-muted text-foreground"

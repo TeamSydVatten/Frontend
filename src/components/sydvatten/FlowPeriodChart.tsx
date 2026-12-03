@@ -10,7 +10,7 @@ import DescriptionModalButton from "../descriptionModal/DescriptionModalButton";
 import { flowPeriodDescription } from "@/data/descriptionData";
 import ExportMenu from "../exportMenu/ExportMenu";
 import { exportChartPng, toFileName } from "@/utils/chartExport";
-
+import type { FlowAvgRow } from "@/APIservices/APIClient";
 interface FlowPeriodChartProps {
   /** Kommunens namn som i databasen, t.ex. "Malmö" */
   municipality: string;
@@ -39,7 +39,7 @@ export default function FlowPeriodChart({ municipality }: FlowPeriodChartProps) 
   const { t } = useTranslation();
   const [result, setResult] = useState<{
     municipality: string;
-    rows: DailyFlowRow[];
+    rows: FlowAvgRow[];
     failed: boolean;
   } | null>(null);
   const [pickedRange, setPickedRange] = useState<DateRangeValue | null>(null);
@@ -50,7 +50,7 @@ export default function FlowPeriodChart({ municipality }: FlowPeriodChartProps) 
     const from = new Date(today.getFullYear() - HISTORY_YEARS, today.getMonth(), today.getDate());
 
     fetchAPI
-      .getMunicipalityDailyFlow(municipality, isoDate(from), isoDate(today))
+      .getMunicipalityDailyAvg(municipality, isoDate(from), isoDate(today))
       .then((res) => {
         if (!cancelled) setResult({ municipality, rows: res.data ?? [], failed: false });
       })

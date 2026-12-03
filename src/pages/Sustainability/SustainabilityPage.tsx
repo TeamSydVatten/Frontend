@@ -3,6 +3,7 @@ import PageBreadcrumb from "@/components/TailAdminComponents/common/PageBreadCru
 import ComponentCard from "@/components/TailAdminComponents/common/ComponentCard"
 import MunicipalityWaterUsageTable from "@/components/sydvatten/municipalities/MunicipalityUsageTable"
 import { IoLeaf } from "react-icons/io5"
+import PfasOverview from "@/components/sydvatten/PfasComponent"
 
 const SustainabilityPage = () => {
   return (
@@ -92,7 +93,7 @@ const SustainabilityPage = () => {
         desc="Nivåer av PFAS i Råvatten och Dricksvatten från Vombverket, Ringsjöverket, Bolmen"
       >
         PFAS component
-        {/* <PfasOverview></PfasOverview> */}
+        <PfasOverview/>
       </ComponentCard>
     </div>
     </div>

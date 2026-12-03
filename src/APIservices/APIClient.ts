@@ -19,9 +19,22 @@ export interface ApiResponse<T> {
 export interface LakeLevelRow { meter_id: string; date: string; water_level: number; is_normal: boolean }
 export interface PrecipitationRow { timestamp: string; precipitation: number; is_predicted: boolean }
 export interface FlowRow { meter_id?: string; municipality?: string; timestamp?: string; date?: string; flow: number }
-export interface FlowAvgRow { municipality: string; date: string; avg_pos: number; avg_neg: number; avg_sum: number }
+// Timvärden per kommun, L/s. total_sum = total_pos - total_neg
+export interface HourlyFlowRow { timestamp: string; total_pos: number; total_neg: number; total_sum: number }
+// Dygnsmedel per kommun, L/s (verifierat mot /period/daily/avg).
+// Månadsmedel antas ha samma form, inte verifierat.
+export interface FlowAvgRow {
+  date: string;
+  avg_pos: number;
+  avg_neg: number;
+  avg_sum: number; // netto = avg_pos - avg_neg
+}
 export interface FlowTotals { municipality: string; year?: number; total_pos: number; total_neg: number; total_sum: number }
 export interface YearlyFlowTotals extends FlowTotals { year: number }
+// Medelflöde per verk och dag, L/s
+export interface DailyProductionRow { plant: string; date: string; water_flow: number }
+// Levererat vatten per kommun och år, i LITER (använd getYearlySumLiters)
+export type YearlyDeliveryRow = YearlyFlowTotals;
 export interface NetFlowLatestRow { municipality: string; flow_in: number; flow_out: number; flow_total: number }
 export interface ProductionRow { plant: string; date?: string; timestamp?: string; water_flow: number }
 export interface PowerRow { location: string; timestamp: string; usage: number }
@@ -119,7 +132,7 @@ export class ApiClient {
 
   /** Timmedel för kommun, L/s. OBS: PLUS/MINUS-skillnad måste räknas ut. */
   getMunicipalityHourlyAvg(municipality: string, fromDate: string, toDate: string) {
-    return this.request<FlowAvgRow>(
+    return this.request<HourlyFlowRow>(
       `/flow/municipality/${ApiClient.enc(municipality)}/period/hourly/avg${ApiClient.dates(fromDate, toDate)}`,
     );
   }
@@ -172,6 +185,11 @@ export class ApiClient {
     return { ...res, data };
   }
 
+  /** Samma som getYearlySum, men RÅTT i liter (ingen konvertering till m³). */
+  getYearlySumLiters(fromYear: number, toYear: number) {
+    return this.request<YearlyFlowTotals>(`/flow/period/yearly/sum${ApiClient.years(fromYear, toYear)}`);
+  }
+
   /* ---------- Production ---------- */
 
   /** Senaste produktionsdatapunkten för båda verken, L/s */
@@ -186,7 +204,7 @@ export class ApiClient {
   }
 
   getProductionDailyAvg(plant: string, fromDate: string, toDate: string) {
-    return this.request<ProductionRow>(
+    return this.request<DailyProductionRow>(
       `/production/plant/${ApiClient.enc(plant)}/period/daily/avg${ApiClient.dates(fromDate, toDate)}`,
     );
   }
