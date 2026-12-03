@@ -103,7 +103,6 @@ const Vomb = () => {
   useEffect(() => {
     const fromDate = "2000-01-01";
     const toDate = new Date().toLocaleDateString("sv-SE");
-
     fetchAPI
       .getTemperaturByStaion(
       TEMPERATURE_STATION.id,
@@ -112,8 +111,7 @@ const Vomb = () => {
     .then((res) => {
       const rows: { t: string; v: number }[] = [];
       for (const r of res.data) {
-        if (typeof r.temp_mean_c === "number" &&
-          Number.isFinite(r.temp_mean_c)) {
+        if (typeof r.temp_mean_c === "number" && Number.isFinite(r.temp_mean_c)) {
           rows.push({
             t: r.measured_on,
             v: r.temp_mean_c,
