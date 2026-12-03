@@ -4,7 +4,7 @@ import Chart from "react-apexcharts";
 import DateRangePicker, { type DateRangeValue } from "@/components/sydvatten/DateRangePicker"; // justera sökvägen
 import DescriptionModalButton from "../descriptionModal/DescriptionModalButton";
 import { lakeDataDescription, productionDescription } from "@/data/descriptionData";
-
+import { Waves, History } from "lucide-react";
 /* ---------- typer ---------- */
 
 export interface ChartPoint {
@@ -45,23 +45,6 @@ interface LakeChartProps {
   loading?: boolean;
   error?: string | null;
 }
-
-/* ---------- ikoner ---------- */
-
-const WavesIcon = () => (
-  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-       strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-    <path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" />
-    <path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" />
-    <path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" />
-  </svg>
-);
-const HistoryIcon = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-       strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-    <path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /><path d="M12 7v5l4 2" />
-  </svg>
-);
 
 /* ---------- reglage ---------- */
 
@@ -186,7 +169,7 @@ export default function LakeChart({
         <header className="mb-5 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-100 text-blue-600 dark:bg-blue-500/15">
-              <WavesIcon />
+              <Waves/>
             </div>
             <div>
               <h3 className="text-2xl font-semibold text-gray-900 dark:text-white/90">{title}</h3>
@@ -222,7 +205,7 @@ export default function LakeChart({
         <section className={`${card} p-5 sm:p-6`}>
           <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <h3 className="flex items-center gap-3 text-xl font-semibold text-gray-900 dark:text-white/90">
-              <HistoryIcon /> Historik - vald period – Senaste {history.length} åren
+              <History/> Historik - vald period – Senaste {history.length} åren
             </h3>
             <ul className="flex flex-wrap items-center gap-4 text-sm text-gray-700 dark:text-gray-300">
               {history.map((h) => (
