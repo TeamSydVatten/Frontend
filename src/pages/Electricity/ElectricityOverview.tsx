@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { MdElectricBolt } from "react-icons/md";
-import ElectricityConsum from "@/components/sydvatten/ElectricityConsum";
 import { electricityDataById } from "@/data/electricityData";
-import fetchAPI from "@/Services/APIClient";
-import ElectricityLineChart from "@/components/sydvatten/ElectricityLineChart";
+import fetchAPI from "@/APIservices/APIClient";
+import ElectricityLineChart from "@/components/sydvatten/electricity/ElectricityLineChart";
+import ExportMenu from "@/components/exportMenu/ExportMenu";
+import { exportChartPng, toFileName } from "@/utils/chartExport";
 import { PLANT_COLORS } from "@/utils/chart";
 import {
   MdTrendingDown,
@@ -16,6 +17,8 @@ import DateRangePicker, {
   type DateRangeValue,
 } from "@/components/sydvatten/DateRangePicker";
 import { isoDate, useLatestPowerDate } from "@/hooks/useLatestPowerDate";
+import DescriptionModalButton from "@/components/descriptionModal/DescriptionModalButton";
+import { electricityPeriodDescription, nodataDescription } from "@/data/descriptionData";
 
 // /power/period skickar timvärden, så längre perioder än ett år blir tunga
 const MAX_PERIOD_DAYS = 365;
@@ -50,6 +53,12 @@ interface EnergyInsight {
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+const USAGE_CHART_ID = "electricity-usage";
+const periodFormat = new Intl.DateTimeFormat("sv-SE", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+});
 
 const powerLocations: Record<string, string> = {
   vombverket: "Vombverket",
@@ -306,6 +315,21 @@ export default function ElOverview() {
     ? buildDailySeries(chartRows, latestTime, period)
     : [];
 
+  // Sparar diagrammet som bild med vald anläggning och period
+  const exportUsagePng = () => {
+    if (!range) return;
+    const facilityName =
+      facilities.find((facility) => facility.id === selectedFacility)?.name ??
+      "Alla anläggningar";
+    const periodText = `${periodFormat.format(range.from)} – ${periodFormat.format(range.to)}`;
+    return exportChartPng({
+      chartId: USAGE_CHART_ID,
+      title: "Förbrukning över tid",
+      subtitle: `${facilityName} · ${periodText}`,
+      fileName: toFileName("elforbrukning", facilityName, isoDate(range.from), isoDate(range.to)),
+    });
+  };
+
   const insights: EnergyInsight[] = facilities.map((facility) => {
     const name = getPowerLocation(facility.id, facility.name);
 
@@ -442,29 +466,34 @@ export default function ElOverview() {
             <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
               Förbrukning över tid
             </h2>
-
+            
             <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
               Daglig registrerad energiförbrukning
             </p>
           </div>
+            
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              value={selectedFacility}
+              onChange={(event) => setSelectedFacility(event.target.value)}
+              aria-label="Välj anläggning"
+              className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+            >
+              <option value="all">Alla anläggningar</option>
 
-          <select
-            value={selectedFacility}
-            onChange={(event) => setSelectedFacility(event.target.value)}
-            aria-label="Välj anläggning"
-            className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-          >
-            <option value="all">Alla anläggningar</option>
+              {facilities.map((facility) => (
+                <option key={facility.id} value={facility.id}>
+                  {facility.name}
+                </option>
+              ))}
+            </select>
 
-            {facilities.map((facility) => (
-              <option key={facility.id} value={facility.id}>
-                {facility.name}
-              </option>
-            ))}
-          </select>
+            <ExportMenu onExportPng={exportUsagePng} />
+          </div>
         </div>
 
         <ElectricityLineChart
+          chartId={USAGE_CHART_ID}
           data={chartData}
           color={
             selectedFacility === "all"
@@ -472,6 +501,7 @@ export default function ElOverview() {
               : PLANT_COLORS[getPowerLocation(selectedFacility, "")]
           }
         />
+        <DescriptionModalButton data = {electricityPeriodDescription} variant="yellow"/>
       </section>
 
       <section className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
@@ -518,8 +548,9 @@ export default function ElOverview() {
           {comparison.length} av {facilities.length} anläggningar har mätningar
           under perioden.
         </p>
+        <DescriptionModalButton data = {nodataDescription} variant="yellow"/>
       </section>
-
+        
       <section className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
         <div className="mb-5 flex items-center gap-3">
           <MdElectricBolt className="size-6 text-amber-500" />
@@ -653,6 +684,7 @@ export default function ElOverview() {
           Förändringar klassificeras som ökningar eller minskningar vid minst 5
           %. Mindre förändringar visas som relativt stabila.
         </p>
+        <DescriptionModalButton data = {nodataDescription} variant="yellow"/>
       </section>
 
       <section>{/*
@@ -670,6 +702,7 @@ export default function ElOverview() {
           ))}
         </div> */}
       </section>
+      
     </div>
   );
 }

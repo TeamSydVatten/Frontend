@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import fetchAPI from "@/Services/APIClient";
+import fetchAPI from "@/APIservices/APIClient";
 
 const DAY_MS = 86_400_000;
 const STEP_DAYS = 30;

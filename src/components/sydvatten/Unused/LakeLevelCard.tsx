@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { ArrowDownIcon, MdOutlineWater } from "@/icons";
-import fetchAPI from "@/Services/APIClient";
+import fetchAPI from "@/APIservices/APIClient";
 import MetricCard from "./MetricCard";
 
 export default function VattenNivaCard({ location }: { location: string }) {

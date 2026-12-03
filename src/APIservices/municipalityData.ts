@@ -1,4 +1,4 @@
-import fetchAPI from "@/Services/APIClient";
+import fetchAPI from "@/APIservices/APIClient";
 import { municipalities } from "@/data/municipalities";
 
 export const CURRENT_YEAR = new Date().getFullYear();

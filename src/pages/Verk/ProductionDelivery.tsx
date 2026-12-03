@@ -7,7 +7,7 @@ import {
   type DailyProductionRow,
   type PopulationRow,
   type YearlyDeliveryRow,
-} from "@/api/sydvatten";
+} from "@/APIservices/sydvatten";
 import ComponentCard from "@/components/TailAdminComponents//common/ComponentCard";
 import MunicipalityComparisonChart from "@/components/sydvatten/production/MunicipalityComparisonChart";
 import PerInhabitantChart from "@/components/sydvatten/production/PerInhabitantChart";
@@ -18,6 +18,8 @@ import YearComparisonChart from "@/components/sydvatten/production/YearCompariso
 import { ALL_PLANTS, completeYears, monthlyProduction } from "@/utils/production";
 import PageMeta from "@/components/TailAdminComponents/common/PageMeta";
 import PageBreadcrumb from "@/components/TailAdminComponents/common/PageBreadCrumb";
+import DescriptionModalButton from "@/components/descriptionModal/DescriptionModalButton";
+import { compareProductionPerYearDescription, productionDescription } from "@/data/descriptionData";
 
 // Fetch everything from this date. The API only returns days that have data.
 const FROM_DATE = "2000-01-01";
@@ -32,7 +34,7 @@ export default function ProductionDelivery() {
   const [data, setData] = useState<PageData | null>(null);
   const [error, setError] = useState("");
   const [selectedMunicipality, setSelectedMunicipality] = useState(ALL_PLANTS);
-  
+
   // All charts use the same data, so it is fetched once for the whole page.
   useEffect(() => {
     const today = new Date().toISOString().slice(0, 10);
@@ -75,24 +77,30 @@ export default function ProductionDelivery() {
   const municipalities = [...new Set(data.delivery.map((row) => row.municipality))].sort();
 
   return (
-    
+
     <div className="space-y-6">
       <PageMeta title="Verköversikt | Sydvatten" description="Jämförelsevy av produktionen för olika verk" />
-      <PageBreadcrumb pageTitle='Produktionsöversikt'/>
+      <PageBreadcrumb pageTitle='Produktionsöversikt' />
+
       <ComponentCard
         title="Produktion per verk"
         desc="m³ per månad. Bara hela månader visas."
       >
+
         <ProductionOverTimeChart monthly={monthly} />
+        <DescriptionModalButton data={productionDescription}/>
       </ComponentCard>
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         <div className="min-w-0">
+
           <ComponentCard
             title="Jämför år"
             desc="Produktion per månad (m³). Senaste året i blått, tidigare år i grått."
           >
             <YearComparisonChart monthly={monthly} />
+
+
           </ComponentCard>
         </div>
 
@@ -102,6 +110,9 @@ export default function ProductionDelivery() {
             desc="m³ per säsong. Vinter = dec–feb (december räknas till nästa år), vår = mar–maj, sommar = jun–aug, höst = sep–nov. Bara hela säsonger visas."
           >
             <SeasonChart monthly={monthly} />
+
+          
+            
           </ComponentCard>
         </div>
       </div>
@@ -115,6 +126,7 @@ export default function ProductionDelivery() {
           population={data.population}
           municipalities={municipalities}
         />
+        <DescriptionModalButton data={compareProductionPerYearDescription}/>
       </ComponentCard>
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
@@ -147,6 +159,7 @@ export default function ProductionDelivery() {
               selected={selectedMunicipality}
               onSelect={setSelectedMunicipality}
             />
+            
           </ComponentCard>
         </div>
       </div>

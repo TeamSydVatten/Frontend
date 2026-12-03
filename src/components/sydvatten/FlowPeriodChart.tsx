@@ -2,11 +2,15 @@ import { useEffect, useMemo, useState } from "react";
 import type { ApexOptions } from "apexcharts";
 import Chart from "react-apexcharts";
 import { useTranslation } from "react-i18next";
-import fetchAPI from "@/Services/APIClient";
+import fetchAPI from "@/APIservices/APIClient";
 import type { DailyFlowRow } from "@/types/APItypes";
 import { isoDate } from "@/hooks/useLatestPowerDate";
 import DateRangePicker, { type DateRangeValue } from "./DateRangePicker";
-
+import DescriptionModalButton from "../descriptionModal/DescriptionModalButton";
+import { flowPeriodDescription } from "@/data/descriptionData";
+import ExportMenu from "../exportMenu/ExportMenu";
+import { exportChartPng, toFileName } from "@/utils/chartExport";
+import type { FlowAvgRow } from "@/APIservices/APIClient";
 interface FlowPeriodChartProps {
   /** Kommunens namn som i databasen, t.ex. "Malmö" */
   municipality: string;
@@ -19,6 +23,7 @@ const DEFAULT_DAYS = 30;
 
 const numberFormat = new Intl.NumberFormat("sv-SE", { maximumFractionDigits: 1 });
 const volumeFormat = new Intl.NumberFormat("sv-SE", { maximumFractionDigits: 0 });
+const periodFormat = new Intl.DateTimeFormat("sv-SE", { day: "numeric", month: "short", year: "numeric" });
 
 /** Lokal dag (00:00) för backendens "date" */
 function toDay(value: string) {
@@ -34,7 +39,7 @@ export default function FlowPeriodChart({ municipality }: FlowPeriodChartProps) 
   const { t } = useTranslation();
   const [result, setResult] = useState<{
     municipality: string;
-    rows: DailyFlowRow[];
+    rows: FlowAvgRow[];
     failed: boolean;
   } | null>(null);
   const [pickedRange, setPickedRange] = useState<DateRangeValue | null>(null);
@@ -45,7 +50,7 @@ export default function FlowPeriodChart({ municipality }: FlowPeriodChartProps) 
     const from = new Date(today.getFullYear() - HISTORY_YEARS, today.getMonth(), today.getDate());
 
     fetchAPI
-      .getMunicipalityDailyFlow(municipality, isoDate(from), isoDate(today))
+      .getMunicipalityDailyAvg(municipality, isoDate(from), isoDate(today))
       .then((res) => {
         if (!cancelled) setResult({ municipality, rows: res.data ?? [], failed: false });
       })
@@ -99,10 +104,24 @@ export default function FlowPeriodChart({ municipality }: FlowPeriodChartProps) 
   const totalVolume = visible.reduce((sum, d) => sum + (d.value * 86_400) / 1_000, 0);
 
   const isLong = visible.length > 60;
+  const chartId = `flow-period-${toFileName(municipality)}`;
+
+  // Sparar diagrammet som bild med kommun och vald period
+  const exportPng = () => {
+    if (!range) return;
+    const period = `${periodFormat.format(range.from)} – ${periodFormat.format(range.to)}`;
+    return exportChartPng({
+      chartId,
+      title: t("municipality.flow.title"),
+      subtitle: `${municipality} · ${period}`,
+      fileName: toFileName("vattenflode", municipality, isoDate(range.from), isoDate(range.to)),
+    });
+  };
 
   const options: ApexOptions = {
     colors: ["#465FFF"],
     chart: {
+      id: chartId,
       fontFamily: "Outfit, sans-serif",
       type: "area",
       height: 300,
@@ -154,7 +173,7 @@ export default function FlowPeriodChart({ municipality }: FlowPeriodChartProps) 
   ];
 
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] sm:p-6">
+    <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/3 sm:p-6">
       <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
         <div>
           <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
@@ -166,12 +185,15 @@ export default function FlowPeriodChart({ municipality }: FlowPeriodChartProps) 
         </div>
 
         {range && (
-          <DateRangePicker
-            value={range}
-            onChange={setPickedRange}
-            minDate={minDate}
-            maxDate={maxDate}
-          />
+          <div className="flex flex-wrap items-center gap-2">
+            <DateRangePicker
+              value={range}
+              onChange={setPickedRange}
+              minDate={minDate}
+              maxDate={maxDate}
+            />
+            <ExportMenu onExportPng={exportPng} />
+          </div>
         )}
       </div>
 
@@ -204,9 +226,7 @@ export default function FlowPeriodChart({ municipality }: FlowPeriodChartProps) 
         <Chart options={options} series={series} type="area" height={300} />
       )}
 
-      <p className="mt-3 text-theme-xs text-gray-500 dark:text-gray-400">
-        {t("municipality.flow.source")}
-      </p>
+      <DescriptionModalButton data={flowPeriodDescription}/>
     </div>
   );
 }

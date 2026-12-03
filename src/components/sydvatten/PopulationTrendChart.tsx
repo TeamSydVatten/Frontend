@@ -2,9 +2,11 @@ import { useEffect, useMemo, useState } from "react";
 import type { ApexOptions } from "apexcharts";
 import Chart from "react-apexcharts";
 import { useTranslation } from "react-i18next";
-import fetchAPI from "@/Services/APIClient";
+import fetchAPI from "@/APIservices/APIClient";
 import type { PopulationRow } from "@/types/APItypes";
 import { cn } from "@/utils";
+import DescriptionModalButton from "../descriptionModal/DescriptionModalButton";
+import { nodataDescription } from "@/data/descriptionData";
 
 interface PopulationTrendChartProps {
   /** Kommunens namn som i databasen, t.ex. "Malmö" */
@@ -127,7 +129,7 @@ export default function PopulationTrendChart({ municipality }: PopulationTrendCh
         : "text-gray-800 dark:text-white/90";
 
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] sm:p-6">
+    <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/3 sm:p-6">
       <div className="mb-5">
         <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
           {t("municipality.population.title")}
@@ -188,9 +190,7 @@ export default function PopulationTrendChart({ municipality }: PopulationTrendCh
         <Chart options={options} series={series} type="area" height={280} />
       )}
 
-      <p className="mt-3 text-theme-xs text-gray-500 dark:text-gray-400">
-        {t("municipality.population.source")}
-      </p>
+      <DescriptionModalButton data={nodataDescription}/>
     </div>
   );
 }

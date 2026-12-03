@@ -1,9 +1,9 @@
 import { IoWater } from "react-icons/io5";
 import type { Location } from "@/types/location";
 import type { DailyFlowRow } from "@/types/APItypes";
-import flowAPI from "@/Services/APIClient";
+import flowAPI from "@/APIservices/APIClient";
 import { useState, useEffect } from "react";
-import MetricCard from "./MetricCard";
+import MetricCard from "../MetricCard";
 
 // Platsens meterId -> kommun i backend (flow_meters.municipality)
 const FLOW_MUNICIPALITY: Record<string, string> = {

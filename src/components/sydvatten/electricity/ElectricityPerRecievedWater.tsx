@@ -1,6 +1,6 @@
 import { MdElectricBolt } from "react-icons/md";
-import fetchAPI from "@/Services/APIClient";
-import MetricCard from "./MetricCard";
+import fetchAPI from "@/APIservices/APIClient";
+import MetricCard from "../MetricCard";
 import { useEffect, useState } from "react";
 import { usePowerData } from "@/hooks/usePowerData";
 

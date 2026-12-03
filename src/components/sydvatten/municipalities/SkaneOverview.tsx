@@ -10,12 +10,15 @@ export default function SkaneOverview() {
 
   return (
     <div className="flex flex-col gap-6 lg:flex-row">
-      <div className="relative h-[500px] min-w-0 flex-1 overflow-hidden rounded-2xl border border-gray-200 bg-gray-50 dark:border-gray-800 dark:bg-gray-900">
-  <SkaneMap onHover={setCode} />
-  </div>
+      
+      <div className="relative h-125 min-w-0 flex-1 overflow-hidden rounded-2xl border border-gray-200 bg-gray-50 dark:border-gray-800 dark:bg-gray-900">
+        <SkaneMap onHover={setCode} />
+      </div>
+
       <aside className="min-w-0 flex-1 rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/3">
-      <MunicipalityDetails municipality={hovered} />
-    </aside>
+        <MunicipalityDetails municipality={hovered} />
+      </aside>
+      
     </div>
   );
 }

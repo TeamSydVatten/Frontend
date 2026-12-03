@@ -1,8 +1,10 @@
 import { useMemo } from "react";
-import ElectricityPerRecievedWater from "@/components/sydvatten/ElectricityPerRecievedWater";
+import ElectricityPerRecievedWater from "@/components/sydvatten/electricity/ElectricityPerRecievedWater";
 import ComponentCard from "@/components/TailAdminComponents/common/ComponentCard";
 import { usePowerData } from "@/hooks/usePowerData";
 import PageBreadcrumb from "@/components/TailAdminComponents/common/PageBreadCrumb";
+import DescriptionModalButton from "@/components/descriptionModal/DescriptionModalButton";
+import { nodataDescription } from "@/data/descriptionData";
 
 export const AllaMatare = () => {
   const { rows, loading, error } = usePowerData();
@@ -19,15 +21,18 @@ export const AllaMatare = () => {
   if (error) return <p>Kunde inte hämta data: {error}</p>;
 
   return (
-    <div><PageBreadcrumb pageTitle="Alla mätare"/>
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+    <div>
+      <PageBreadcrumb pageTitle="Alla mätare"/>
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-1">
       
       {stations.map((station) => (
         <ComponentCard key={station} title={station}>
           <ElectricityPerRecievedWater location={station} />
+          <DescriptionModalButton data={nodataDescription}/>
         </ComponentCard>
       ))}
     </div>
+    
     </div>
   );
 };

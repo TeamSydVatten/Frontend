@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { IoArrowForward, IoBarChart, IoBusiness, IoFlash, IoMap, IoWater } from "react-icons/io5";
+import { IoArrowForward, IoBarChart, IoBusiness, IoFlash, IoLeaf, IoMap, IoWater } from "react-icons/io5";
 
 /**
  * Alla sidor i menyn. Används av både sidomenyn (AppSidebar) och startsidans snabblänkar (Home),
@@ -34,13 +34,18 @@ export const navItems: NavItem[] = [
       { name: "Ringsjön", key: "ringsjon", path: "/ringsjon" },
       { name: "Bolmen", key: "bolmen", path: "/bolmen" }],
   },
+   {
+    icon: <IoLeaf/>,
+    name: "Sustainability",
+    key: "sustainabilityPage",
+    path: "/sustainabilityPage"
+  },
+ 
   {
     icon: <IoArrowForward/>,
     name: "Flöde",
-    key: "flow",
-    subItems: [
-      { name: "verkoversikt", key: "flowoverview", path: "/flowoverview" },
-    ],
+    key: "flowoverview",
+    path: "/flowoverview"
   },
   {
     icon: <IoBusiness/>,
@@ -59,8 +64,8 @@ export const navItems: NavItem[] = [
     key: "kommuner",
     subItems: [
       { name: "Kartöversikt", key: "kommunoversikt", path: "/kommuner" },
-      { name: "Malmö", key: "malmo", path: "/malmo" },
-      { name: "Lund", key: "lund", path: "/lund" }],
+      { name: "Specifik Kommun", key: "specificMunicipality", path: "/specificMunicipality" }
+    ],
   },
   {
     icon: <IoFlash/>,
@@ -74,8 +79,7 @@ export const navItems: NavItem[] = [
     icon: <IoBarChart/>,
     name: "Analysis",
     key: "analysis",
-    subItems: [
-      { name: "verkoversikt", key: "analysis", path: "/analysvy" },
-    ],
+    path: "/analysvy" 
   },
+  
 ];

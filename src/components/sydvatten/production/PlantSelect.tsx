@@ -1,4 +1,4 @@
-import { PLANTS } from "@/api/sydvatten";
+import { PLANTS } from "@/APIservices/sydvatten";
 import { SELECT_CLASS } from "@/utils/chart";
 import { ALL_PLANTS } from "@/utils/production";
 

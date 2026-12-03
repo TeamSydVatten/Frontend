@@ -6,7 +6,7 @@ if (typeof window !== "undefined") {
     jsVectorMap;
 }
 
-import "../../sydvatten/skane-map";
+import "../../sydvatten/municipalities/skane-map";
 export type VectorMapMarker = {
   name?: string;
   coords?: [number, number];

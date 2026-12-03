@@ -44,6 +44,8 @@
       "kommunoversikt" : "Kartöversikt",
       "malmo" : "Malmö",
       "lund" : "Lund",
+      "sustainabilityPage" : "Hållbarhetsöversikt",
+      "specificMunicipality" : "Specifik kommundata",
       "analytics": "Analytics",
       "marketing": "Marketing",
       "crm": "CRM",
@@ -920,6 +922,17 @@
         "waterLevel": "Vattennivå",
         "population": "Befolkning"
       }
+    },
+    "chart": {
+      "title": "Utveckling över tid",
+      "loading": "Hämtar data...",
+      "noData": "Ingen data för perioden",
+      "noSources": "Välj minst en datakälla ovanför",
+      "types": {
+        "line": "Linjediagram",
+        "bar": "Stapeldiagram",
+        "area": "Area"
+      }
     }
   },
   "municipality": {
@@ -947,6 +960,16 @@
       "noData": "Ingen flödesdata för vald period",
       "error": "Kunde inte hämta flödesdata",
       "source": "Källa: Sydvattens flödesmätare, dygnsmedel."
+    }
+  },
+  "exportMenu": {
+    "button": "Exportera",
+    "comingSoon": "Kommer snart",
+    "formats": {
+      "png": "Bild (PNG)",
+      "csv": "CSV",
+      "excel": "Excel",
+      "pdf": "PDF"
     }
   },
   "dateRange": {

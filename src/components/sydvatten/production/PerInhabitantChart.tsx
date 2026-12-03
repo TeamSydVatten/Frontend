@@ -1,6 +1,6 @@
 import type { ApexOptions } from "apexcharts";
 import Chart from "react-apexcharts";
-import type { PopulationRow } from "@/api/sydvatten";
+import type { PopulationRow } from "@/APIservices/sydvatten";
 import { BASE_OPTIONS, PLANT_COLORS } from "@/utils/chart";
 import {
   ALL_PLANTS,

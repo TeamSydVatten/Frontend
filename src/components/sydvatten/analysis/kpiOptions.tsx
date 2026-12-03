@@ -22,7 +22,7 @@ export const kpiOptions: KpiOption[] = [
     id: "electricity",
     labelKey: "analysis.kpiSelector.sources.electricity",
     unit: "kWh",
-    icon: <IoFlash />,
+    icon: <IoFlash color="orange"/>,
   },
   {
     id: "waterProduction",
