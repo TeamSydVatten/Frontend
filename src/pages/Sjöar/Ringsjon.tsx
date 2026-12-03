@@ -77,7 +77,7 @@ const Ringsjon= () => {
     fetchAPI
       .getLakeLevel("ring")
       .then((res) =>
-        setLevel(perDay(res.data.map((r) => ({ t: r.date, v: r.water_level })), "avg"))
+        setLevel(perDay(res.data.map((r) => ({ t: r.date, v: r.level })), "avg"))
       )
       .catch((e) => setError(e.message));
   }, []);
@@ -85,9 +85,9 @@ const Ringsjon= () => {
   // Nederbörd: summa per dag
   useEffect(() => {
     fetchAPI
-      .getLakePrecipitation("ring")
+      .getPrecipitation("ring")
       .then((res) =>
-        setPrecip(perDay(res.data.map((r) => ({ t: r.timestamp, v: r.precipitation })), "sum"))
+        setPrecip(perDay(res.data.map((r) => ({ t: r.date, v: r.precipitation })), "sum"))
       )
       .catch((e) => setError(e.message));
   }, []);

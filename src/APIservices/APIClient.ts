@@ -26,7 +26,7 @@ export interface ProductionRow { plant: string; date?: string; timestamp?: strin
 export interface PowerRow { location: string; timestamp: string; usage: number }
 export interface PopulationRow { municipality: string; year: number; population: number }
 export interface TemperatureRow { station: string; date?: string; timestamp?: string; temperature: number }
-
+export interface YearlyFlowTotals extends FlowTotals { year: number }
 export const PLANTS = ["Vombverket", "Ringsjöverket"] as const;
 
 const LITERS_PER_M3 = 1000;
@@ -166,8 +166,9 @@ constructor(baseUrl: string = API_URL) {
 
   /** Total summa levererat vatten per kommun och år. Returnerar m³ (konverterat från liter). */
   async getYearlySum(fromYear: number, toYear: number) {
-    const res = await this.request<FlowTotals>(`/flow/period/yearly/sum${ApiClient.years(fromYear, toYear)}`);
-    return { ...res, data: res.data.map(ApiClient.litersToM3) };
+    const res = await this.request<YearlyFlowTotals>(`/flow/period/yearly/sum${ApiClient.years(fromYear, toYear)}`);
+    const data: YearlyFlowTotals[] = res.data.map((row) => ApiClient.litersToM3<YearlyFlowTotals>(row));
+    return { ...res, data };
   }
 
   /* ---------- Production ---------- */

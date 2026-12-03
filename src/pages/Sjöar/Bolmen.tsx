@@ -76,7 +76,7 @@ const Bolmen = () => {
     fetchAPI
       .getLakeLevel("bolmen")
       .then((res) =>
-        setLevel(perDay(res.data.map((r) => ({ t: r.date, v: r.water_level })), "avg"))
+        setLevel(perDay(res.data.map((r) => ({ t: r.date, v: r.level })), "avg"))
       )
       .catch((e) => setError(e.message));
   }, []);
@@ -84,9 +84,9 @@ const Bolmen = () => {
   // Nederbörd: summa per dag
   useEffect(() => {
     fetchAPI
-      .getLakePrecipitation("bolmen")
+      .getPrecipitation("bolmen")
       .then((res) =>
-        setPrecip(perDay(res.data.map((r) => ({ t: r.timestamp, v: r.precipitation })), "sum"))
+        setPrecip(perDay(res.data.map((r) => ({ t: r.date, v: r.precipitation })), "sum"))
       )
       .catch((e) => setError(e.message));
   }, []);

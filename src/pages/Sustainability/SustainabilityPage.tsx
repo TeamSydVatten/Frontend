@@ -3,7 +3,6 @@ import PageBreadcrumb from "@/components/TailAdminComponents/common/PageBreadCru
 import ComponentCard from "@/components/TailAdminComponents/common/ComponentCard"
 import MunicipalityWaterUsageTable from "@/components/sydvatten/municipalities/MunicipalityUsageTable"
 import { IoLeaf } from "react-icons/io5"
-
 const SustainabilityPage = () => {
   return (
     <>
@@ -84,14 +83,14 @@ const SustainabilityPage = () => {
         title="Vattenproduktion"
         desc="Produktionsvolymer och utveckling vid Vombverket och Ringsjöverket."
       >
-        WaterProductionChart
+        WaterProductionChart asdasd
       </ComponentCard>
 
       <ComponentCard
         title="Vattenkvalitet"
         desc="Nivåer av PFAS i Råvatten och Dricksvatten från Vombverket, Ringsjöverket, Bolmen"
       >
-        asodksodk 
+        asdokasodkasdok
       </ComponentCard>
     </div>
     </div>
