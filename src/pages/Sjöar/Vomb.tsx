@@ -77,12 +77,12 @@ const Vomb = () => {
     fetchAPI
       .getLakeLevel("Vomb")
       .then((res) =>
-        setLevel(perDay(res.data.map((r) => ({ t: r.date, v: r.water_level })), "avg"))
+        setLevel(perDay(res.data.map((r) => ({ t: r.date, v: r.level })), "avg"))
       )
       .catch((e) => setError(e.message));
   }, []);
 
-  // Nederbörd: summa per dag
+  /* // Nederbörd: summa per dag
   useEffect(() => {
     fetchAPI
       .getLakePrecipitation("Vomb")
@@ -90,7 +90,7 @@ const Vomb = () => {
         setPrecip(perDay(res.data.map((r) => ({ t: r.timestamp, v: r.precipitation })), "sum"))
       )
       .catch((e) => setError(e.message));
-  }, []);
+  }, []); */
 
   // Huvuddiagrammet
   const series = useMemo(

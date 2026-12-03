@@ -138,7 +138,7 @@ function PositionBadge({
 async function loadAll(): Promise<Record<number, Row[]>> {
   const [populationRes, flowRes] = await Promise.all([
     fetchAPI.getPopulationLatest(),
-    fetchAPI.getNetFlowYearly(YEARS[YEARS.length - 1], YEARS[0]),
+    fetchAPI.getYearlySum(YEARS[YEARS.length - 1], YEARS[0]),
   ]);
 
   const popByName = new Map<string, number>(
@@ -162,7 +162,7 @@ async function loadAll(): Promise<Record<number, Row[]>> {
       if (r.municipality.toUpperCase() !== key) continue;
       if (!r.total_sum || r.total_sum <= 0) continue;
 
-      result[r.year]?.push({
+      /* result[r.year?]?.push({
         id: m.id,
         name: m.name,
         initials: m.name.slice(0, 2).toUpperCase(),
@@ -170,7 +170,7 @@ async function loadAll(): Promise<Record<number, Row[]>> {
         population,
         totalFlow: r.total_sum,
         days: daysInYear(r.year),
-      });
+      }); */
     }
   });
 
@@ -194,10 +194,6 @@ export default function MunicipalityWaterUsageTable({
   title = "Vattenleverans per capita",
   variant = "default",
   buttonVariant = "primary",
-=======
-  variant = "default",
-  buttonVariant = "primary",
->>>>>>> 4eb81e9d58e0d8984885704d1568cef1fcb837d4
 }: Props) {
   const compact = variant === "compact";
   const buttonStyle = buttonVariants[buttonVariant];
