@@ -1,9 +1,7 @@
 import PageMeta from "@/components/TailAdminComponents/common/PageMeta"
 import PageBreadcrumb from "@/components/TailAdminComponents/common/PageBreadCrumb"
 import ComponentCard from "@/components/TailAdminComponents/common/ComponentCard"
-import MunicipalityWaterUsageTable from "@/components/sydvatten/municipalities/MunicipalityUsageTable"
-import { IoLeaf } from "react-icons/io5"
-import PfasOverview from "@/components/sydvatten/PfasComponent"
+import MunicipalityWaterUsageTable from "@/components/sydvatten/Hiscores"
 
 const SustainabilityPage = () => {
   return (
@@ -36,7 +34,7 @@ const SustainabilityPage = () => {
         <ComponentCard
           title="Tvåprocentsmålet"
           desc="Uppföljning av målet att minska vattenförbrukningen med 2 % per år."
-          icon = {IoLeaf}
+          /* icon = {IoLeaf} */
         >
           WaterReductionGoal
         </ComponentCard>

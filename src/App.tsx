@@ -21,11 +21,8 @@ import VerkOverview from "./pages/Verk/VerkOverview";
 import FlowOverview from "./pages/FlowOverView";
 import Production from "./pages/Verk/ProductionDelivery";
 import SpecificMunicipalityView from "./pages/Kommuner/SpecificMunicipalityView";
-<<<<<<< Updated upstream
 
-=======
 import SustainabilityPage from "./pages/Sustainability/SustainabilityPage";
->>>>>>> Stashed changes
 export default function App() {
   return (
     <>
@@ -49,6 +46,7 @@ export default function App() {
             <Route path="/production" element={<Production/>}/>
             <Route path="/specificMunicipality" element={<SpecificMunicipalityView/>}/>
             
+            <Route path="/sustainabilityPage" element={<SustainabilityPage/>}/>
             {/* Others Page */}
             <Route path="/blank" element={<Blank />} />
 

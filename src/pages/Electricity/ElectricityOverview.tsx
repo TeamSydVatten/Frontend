@@ -3,6 +3,8 @@ import { MdElectricBolt } from "react-icons/md";
 import { electricityDataById } from "@/data/electricityData";
 import fetchAPI from "@/APIservices/APIClient";
 import ElectricityLineChart from "@/components/sydvatten/electricity/ElectricityLineChart";
+import ExportMenu from "@/components/exportMenu/ExportMenu";
+import { exportChartPng, toFileName } from "@/utils/chartExport";
 import { PLANT_COLORS } from "@/utils/chart";
 import {
   MdTrendingDown,
@@ -51,6 +53,12 @@ interface EnergyInsight {
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+const USAGE_CHART_ID = "electricity-usage";
+const periodFormat = new Intl.DateTimeFormat("sv-SE", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+});
 
 const powerLocations: Record<string, string> = {
   vombverket: "Vombverket",
@@ -307,6 +315,21 @@ export default function ElOverview() {
     ? buildDailySeries(chartRows, latestTime, period)
     : [];
 
+  // Sparar diagrammet som bild med vald anläggning och period
+  const exportUsagePng = () => {
+    if (!range) return;
+    const facilityName =
+      facilities.find((facility) => facility.id === selectedFacility)?.name ??
+      "Alla anläggningar";
+    const periodText = `${periodFormat.format(range.from)} – ${periodFormat.format(range.to)}`;
+    return exportChartPng({
+      chartId: USAGE_CHART_ID,
+      title: "Förbrukning över tid",
+      subtitle: `${facilityName} · ${periodText}`,
+      fileName: toFileName("elforbrukning", facilityName, isoDate(range.from), isoDate(range.to)),
+    });
+  };
+
   const insights: EnergyInsight[] = facilities.map((facility) => {
     const name = getPowerLocation(facility.id, facility.name);
 
@@ -449,24 +472,28 @@ export default function ElOverview() {
             </p>
           </div>
             
-          <select
-            value={selectedFacility}
-            onChange={(event) => setSelectedFacility(event.target.value)}
-            aria-label="Välj anläggning"
-            className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-          >
-            <option value="all">Alla anläggningar</option>
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              value={selectedFacility}
+              onChange={(event) => setSelectedFacility(event.target.value)}
+              aria-label="Välj anläggning"
+              className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+            >
+              <option value="all">Alla anläggningar</option>
 
-            {facilities.map((facility) => (
-              <option key={facility.id} value={facility.id}>
-                {facility.name}
-              </option>
-            ))}
-          </select>
-          
+              {facilities.map((facility) => (
+                <option key={facility.id} value={facility.id}>
+                  {facility.name}
+                </option>
+              ))}
+            </select>
+
+            <ExportMenu onExportPng={exportUsagePng} />
+          </div>
         </div>
 
         <ElectricityLineChart
+          chartId={USAGE_CHART_ID}
           data={chartData}
           color={
             selectedFacility === "all"

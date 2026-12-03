@@ -1,6 +1,9 @@
+import type { IconBaseProps } from "react-icons/lib";
+
 interface ComponentCardProps {
   title: string;
   children: React.ReactNode;
+  icon?: IconBaseProps;
   className?: string; // Additional custom classes for styling
   desc?: string; // Description text
 }
@@ -8,6 +11,7 @@ interface ComponentCardProps {
 const ComponentCard: React.FC<ComponentCardProps> = ({
   title,
   children,
+  icon,
   className = "",
   desc = "",
 }) => {
@@ -16,6 +20,7 @@ const ComponentCard: React.FC<ComponentCardProps> = ({
       className={`rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 ${className}`}
     >
       {/* Card Header */}
+      
       <div className="px-6 py-5">
         <h3 className="text-base font-medium text-gray-800 dark:text-white/90">
           {title}
