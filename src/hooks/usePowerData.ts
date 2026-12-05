@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
-import fetchAPI from "@/APIservices/APIClient";
+import { getPowerDaily } from "@/APIservices/power";
+import { isoDate } from "@/hooks/useLatestPowerDate";
 
 export interface PowerRow {
   location: string;
@@ -8,15 +9,11 @@ export interface PowerRow {
   usage: number;
 }
 
-interface PowerResponse {
-  data: PowerRow[];
-}
-
 let cache: Promise<PowerRow[]> | null = null;
 
 function loadPower(): Promise<PowerRow[]> {
   if (!cache) {
-    cache = (fetchAPI.getPowerData() as Promise<PowerResponse>)
+    cache = getPowerDaily("2000-01-01", isoDate(new Date()))
       .then((json) => json.data)
       .catch((err) => {
         cache = null;

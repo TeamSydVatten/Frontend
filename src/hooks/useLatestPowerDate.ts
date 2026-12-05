@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import fetchAPI from "@/APIservices/APIClient";
+import { getPowerDaily } from "@/APIservices/power";
 
 const DAY_MS = 86_400_000;
 const STEP_DAYS = 30;
@@ -15,14 +15,14 @@ let cache: Promise<Date | null> | null = null;
 
 /**
  * Backend har ingen endpoint för "senaste mätning" för el, och datan slutar
- * inte alltid idag. Vi letar bakåt i 30-dagarsfönster med /power/period
+ * inte alltid idag. Vi letar bakåt i 30-dagarsfönster med el per dygn
  * tills vi hittar data, och tar senaste tidpunkten.
  */
 async function findLatestPowerDate(): Promise<Date | null> {
   let to = new Date();
   for (let step = 0; step < MAX_STEPS; step++) {
     const from = new Date(to.getTime() - (STEP_DAYS - 1) * DAY_MS);
-    const res = await fetchAPI.getPowerPeriod(isoDate(from), isoDate(to));
+    const res = await getPowerDaily(isoDate(from), isoDate(to));
     if (res.data.length > 0) {
       const latest = res.data.reduce(
         (max, row) => Math.max(max, Date.parse(row.timestamp)),

@@ -1,4 +1,5 @@
 import fetchAPI from "@/APIservices/APIClient";
+import { getPowerDaily } from "@/APIservices/power";
 import { PLANTS, getDailyProduction, getPopulation } from "@/APIservices/sydvatten";
 import { municipalities } from "@/data/municipalities";
 import { monthlyProduction, totalPopulationFor } from "@/utils/production";
@@ -52,7 +53,7 @@ function perMonth(
 
 export async function fetchMonthly(kpi: KpiId, from: string, to: string): Promise<MonthlyValues> {
   if (kpi === "electricity") {
-    const res = await fetchAPI.getPowerPeriod(from, to);
+    const res = await getPowerDaily(from, to);
     return perMonth(res.data.map((r) => ({ date: r.timestamp, value: r.usage })), from, to, "sum");
   }
 
@@ -65,7 +66,7 @@ export async function fetchMonthly(kpi: KpiId, from: string, to: string): Promis
 
   // Nederbörd och nivå tar vi från Bolmen, det är den största råvattenkällan
   if (kpi === "precipitation") {
-    const res = await fetchAPI.getLakePrecipitation("bolmen");
+    const res = await fetchAPI.getPrecipitation("bolmen");
     return perMonth(res.data.map((r) => ({ date: r.timestamp, value: r.precipitation })), from, to, "sum");
   }
 
