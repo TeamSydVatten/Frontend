@@ -1,6 +1,6 @@
 import ApexCharts from "apexcharts";
 
-interface ChartPngOptions {
+export interface ChartPngOptions {
   /** Samma id som ligger i diagrammets options.chart.id */
   chartId: string;
   /** Rubrik överst i bilden, t.ex. "Vattenflöde över tid" */
@@ -25,6 +25,17 @@ function loadImage(src: string) {
     image.onerror = reject;
     image.src = src;
   });
+}
+
+const periodFormat = new Intl.DateTimeFormat("sv-SE", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+});
+
+/** Vald period som text i bilden, t.ex. "1 jan. 2026 – 31 mars 2026" */
+export function formatPeriod(from: Date, to: Date) {
+  return `${periodFormat.format(from)} – ${periodFormat.format(to)}`;
 }
 
 /** Gör om text till ett säkert filnamn, t.ex. "Malmö 2026" -> "malmo-2026" */

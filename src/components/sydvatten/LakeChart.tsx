@@ -5,6 +5,9 @@ import DateRangePicker, { type DateRangeValue } from "@/components/sydvatten/Dat
 import DescriptionModalButton from "../descriptionModal/DescriptionModalButton";
 import { lakeDataDescription, productionDescription } from "@/data/descriptionData";
 import { Waves, History } from "lucide-react";
+import ChartExportMenu from "@/components/exportMenu/ChartExportMenu";
+import { formatPeriod, toFileName } from "@/utils/chartExport";
+import { isoDate } from "@/hooks/useLatestPowerDate";
 /* ---------- typer ---------- */
 
 export interface ChartPoint {
@@ -69,9 +72,9 @@ type YAxis = Extract<NonNullable<ApexOptions["yaxis"]>, unknown[]>[number];
 const DEFAULT_COLORS = ["#2563EB", "#93C5FD", "#F97316", "#10B981", "#8B5CF6"];
 
 function ChartCore({
-  series, compact = false, leftLabel, rightLabel, leftMin, rightMin,
+  chartId, series, compact = false, leftLabel, rightLabel, leftMin, rightMin,
 }: {
-  series: LakeSeries[]; compact?: boolean;
+  chartId?: string; series: LakeSeries[]; compact?: boolean;
   leftLabel?: string; rightLabel?: string; leftMin?: number; rightMin?: number;
 }) {
   const apexSeries = useMemo(
@@ -116,6 +119,7 @@ function ChartCore({
     return {
       colors: series.map((s, i) => s.color ?? DEFAULT_COLORS[i % DEFAULT_COLORS.length]),
       chart: {
+        ...(chartId ? { id: chartId } : {}),
         fontFamily: "Outfit, sans-serif",
         toolbar: { show: false },
         zoom: { enabled: false },
@@ -147,7 +151,7 @@ function ChartCore({
       tooltip: { shared: true, x: { format: "d MMM yyyy" } },
       noData: { text: "Ingen data för perioden" },
     };
-  }, [series, compact, leftLabel, rightLabel, leftMin, rightMin]);
+  }, [chartId, series, compact, leftLabel, rightLabel, leftMin, rightMin]);
 
   return <Chart options={options} series={apexSeries} type="line" height={compact ? 130 : 320} />;
 }
@@ -161,6 +165,8 @@ export default function LakeChart({
   const [showHistory, setShowHistory] = useState(true);
 
   const card = "rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]";
+  const name = subtitle ?? title;
+  const chartId = `lake-${toFileName(name)}`;
 
   return (
     <div className="space-y-5">
@@ -183,6 +189,12 @@ export default function LakeChart({
             {history.length > 0 && (
               <Switch checked={showHistory} onChange={setShowHistory} label="Visa historik" />
             )}
+            <ChartExportMenu
+              chartId={chartId}
+              title={`${title} – ${name}`}
+              subtitle={formatPeriod(range.from, range.to)}
+              fileName={toFileName(name, isoDate(range.from), isoDate(range.to))}
+            />
           </div>
         </header>
 
@@ -191,7 +203,7 @@ export default function LakeChart({
         <div className={`rounded-xl border border-gray-200 p-3 transition-opacity dark:border-gray-800 ${loading ? "opacity-60" : ""}`}>
           <div className="max-w-full overflow-x-auto">
             <div className="min-w-160 2xl:min-w-full">
-              <ChartCore series={series} leftLabel={leftLabel} rightLabel={rightLabel}
+              <ChartCore chartId={chartId} series={series} leftLabel={leftLabel} rightLabel={rightLabel}
                          leftMin={leftMin} rightMin={rightMin} />
             </div>
           </div>

@@ -10,8 +10,12 @@ import {
   yearColor,
   type MonthlyProduction,
 } from "@/utils/production";
+import ChartExportMenu from "@/components/exportMenu/ChartExportMenu";
+import { toFileName } from "@/utils/chartExport";
 import DescriptionModalButton from "@/components/descriptionModal/DescriptionModalButton";
 import { compareProductionPerYearDescription } from "@/data/descriptionData";
+
+const CHART_ID = "production-year-comparison";
 
 interface YearComparisonChartProps {
   monthly: Record<string, MonthlyProduction[]>;
@@ -35,6 +39,7 @@ export default function YearComparisonChart({ monthly }: YearComparisonChartProp
 
   const options: ApexOptions = {
     ...BASE_OPTIONS,
+    chart: { ...BASE_OPTIONS.chart, id: CHART_ID },
     colors: years.map((_, index) => yearColor(index, years.length)),
     stroke: { width: 2, curve: "smooth" },
     xaxis: { categories: MONTH_NAMES },
@@ -44,7 +49,15 @@ export default function YearComparisonChart({ monthly }: YearComparisonChartProp
 
   return (
     <div>
-      <PlantSelect value={plant} onChange={setPlant} />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <PlantSelect value={plant} onChange={setPlant} />
+        <ChartExportMenu
+          chartId={CHART_ID}
+          title="Jämför år"
+          subtitle={plant}
+          fileName={toFileName("jamfor-ar", plant)}
+        />
+      </div>
       <Chart options={options} series={series} type="line" height={300} />
             
             <DescriptionModalButton data={compareProductionPerYearDescription}/>
