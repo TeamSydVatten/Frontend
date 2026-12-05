@@ -7,6 +7,10 @@ import { BASE_OPTIONS } from "@/utils/chart";
 import { formatMonth, formatNumber } from "@/utils/production";
 import { fetchMonthly, monthsBetween, type MonthlyValues } from "./analysisData";
 import { kpiOptionById, type AnalysisSelection, type KpiId } from "./kpiOptions";
+import ChartExportMenu from "@/components/exportMenu/ChartExportMenu";
+import { toFileName } from "@/utils/chartExport";
+
+const CHART_ID = "analysis-chart";
 
 const COLORS: Record<KpiId, string> = {
   electricity: "#465fff",
@@ -68,6 +72,7 @@ export default function AnalysisChart({ selection }: { selection: AnalysisSelect
 
   const options: ApexOptions = {
     ...BASE_OPTIONS,
+    chart: { ...BASE_OPTIONS.chart, id: CHART_ID },
     colors: sources.map((id) => COLORS[id]),
     stroke: { curve: "smooth", width: chartType === "bar" ? 0 : 2 },
     fill: chartType === "area" ? { type: "gradient", gradient: { opacityFrom: 0.4, opacityTo: 0 } } : { opacity: 1 },
@@ -103,7 +108,7 @@ export default function AnalysisChart({ selection }: { selection: AnalysisSelect
         <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
           {t("analysis.chart.title")}
         </h3>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {CHART_TYPES.map((type) => (
             <Button
               key={type}
@@ -114,6 +119,14 @@ export default function AnalysisChart({ selection }: { selection: AnalysisSelect
               {t(`analysis.chart.types.${type}`)}
             </Button>
           ))}
+          {sources.length > 0 && (
+            <ChartExportMenu
+              chartId={CHART_ID}
+              title={t("analysis.chart.title")}
+              subtitle={`${sources.map((id) => t(kpiOptionById[id].labelKey)).join(", ")} · ${formatMonth(from)} – ${formatMonth(to)}`}
+              fileName={toFileName("analys", from, to)}
+            />
+          )}
         </div>
       </div>
 
