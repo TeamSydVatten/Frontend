@@ -6,7 +6,8 @@ import LakeChart, {
   type HistoryRow,
   type LakeSeries,
 } from "@/components/sydvatten/LakeChart";
-import { PRECIPITATION_COLOR } from "@/utils/chart";
+import { PRECIPITATION_COLOR, TEMPERATURE_COLOR } from "@/utils/chart";
+import { TEMPERATURE_STATIONS } from "@/utils/tempStations";
 
 type Props = {
   lake: string;   // namn i API:t, t.ex. "vomb"
@@ -17,6 +18,11 @@ type Props = {
 
 const GRAY = "#98a2b3";
 const HISTORY_YEARS = 5;
+const STATIONS: Partial<Record<string, { id: string; name: string }>> = {
+  vomb: TEMPERATURE_STATIONS.vomb,
+  ring: TEMPERATURE_STATIONS.ringsjon,
+  bolmen: TEMPERATURE_STATIONS.bolmen,
+};
 
 // Fallback: senaste 25 dagarna
 const lastDays = (n: number): DateRangeValue => {
@@ -62,12 +68,14 @@ const shiftYears = (d: Date, n: number) =>
 const buildSeries = (
   level: ChartPoint[],
   precip: ChartPoint[],
+  temperature: ChartPoint[], 
   from: Date,
   to: Date,
   waterColor: string,
 ): LakeSeries[] => [
   { name: "Vattennivå", type: "area", color: waterColor, data: inRange(level, from, to) },
   { name: "Nederbörd", type: "bar", color: PRECIPITATION_COLOR, axis: "right", data: inRange(precip, from, to) },
+  { name: "Temperatur", type: "line", color: TEMPERATURE_COLOR, axis: "temperature", data: inRange(temperature, from, to) },
 ];
 
 /* ---------- komponenten ---------- */
@@ -75,8 +83,10 @@ const buildSeries = (
 export default function LakeCard({ lake, title, color, defaultRange }: Props) {
   const [level, setLevel] = useState<ChartPoint[]>([]);
   const [precip, setPrecip] = useState<ChartPoint[]>([]);
+  const [temperature, setTemperature] = useState<ChartPoint[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [range, setRange] = useState<DateRangeValue>(defaultRange ?? lastDays(25));
+  const station = STATIONS[lake];
 
   // Hämta om när sjön byts
   useEffect(() => {
@@ -84,6 +94,7 @@ export default function LakeCard({ lake, title, color, defaultRange }: Props) {
     setError(null);
     setLevel([]);
     setPrecip([]);
+    setTemperature([]);
 
     fetchAPI
       .getLakeLevel(lake)
@@ -101,14 +112,34 @@ export default function LakeCard({ lake, title, color, defaultRange }: Props) {
       })
       .catch((e) => !cancelled && setError(e.message));
 
+    if (station) {
+    const fromDate = "2000-01-01";
+    const toDate = new Date().toLocaleDateString("sv-SE");
+
+      fetchAPI
+        .getTemperatureDailyAvg(station.id, fromDate, toDate)
+        .then((res) => {
+          if (cancelled) return;
+
+          const rows: { t: string; v: number }[] = [];
+
+          for (const r of res.data) {
+            if (typeof r.temp_mean_c === "number" && Number.isFinite(r.temp_mean_c)) {
+              rows.push({ t: r.measured_on, v: r.temp_mean_c,});
+            }
+          }
+        setTemperature(perDay(rows, "avg"));
+      })
+      .catch((e) => !cancelled && setError("Temperatur: " + e.message));
+    }
     return () => {
       cancelled = true;
     };
-  }, [lake]);
+  }, [lake, station]);
 
   const series = useMemo(
-    () => buildSeries(level, precip, range.from, range.to, color),
-    [level, precip, range, color],
+    () => buildSeries(level, precip, temperature, range.from, range.to, color),
+    [level, precip, temperature, range, color],
   );
 
   // Historik: samma period, ett år bakåt per rad. Valt år i sjöns färg.
@@ -121,10 +152,10 @@ export default function LakeCard({ lake, title, color, defaultRange }: Props) {
         return {
           label: String(from.getFullYear()),
           color: rowColor,
-          series: buildSeries(level, precip, from, to, rowColor),
+          series: buildSeries(level, precip, temperature,from, to, rowColor),
         };
       }),
-    [level, precip, range, color],
+    [level, precip, temperature, range, color],
   );
 
   return (

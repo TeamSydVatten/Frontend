@@ -39,7 +39,8 @@ export interface NetFlowLatestRow { municipality: string; flow_in: number; flow_
 export interface ProductionRow { plant: string; date?: string; timestamp?: string; water_flow: number }
 export interface PowerRow { location: string; timestamp: string; usage: number }
 export interface PopulationRow { municipality: string; year: number; population: number }
-export interface TemperatureRow { station: string; date?: string; timestamp?: string; temperature: number }
+export interface TemperatureDailyRow { station_id: string; measured_on: string; temp_mean_c: number | null; quality: string; source_period: string;}
+export interface TemperatureRow { station: string; date?: string; timestamp?: string; temperature: number;}
 
 export const PLANTS = ["Vombverket", "Ringsjöverket"] as const;
 
@@ -291,8 +292,8 @@ export class ApiClient {
   }
 
   getTemperatureDailyAvg(station: string, fromDate: string, toDate: string) {
-    return this.request<TemperatureRow>(
-      `/temperature/station/${ApiClient.enc(station)}/period/daily/avg${ApiClient.dates(fromDate, toDate)}`,
+  return this.request<TemperatureDailyRow>(
+    `/temperature/station/${ApiClient.enc(station)}/period/daily/avg${ApiClient.dates(fromDate, toDate)}`
     );
   }
 
