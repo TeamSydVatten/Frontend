@@ -15,8 +15,11 @@ import {
 } from "@/utils/production";
 import DescriptionModalButton from "@/components/descriptionModal/DescriptionModalButton";
 import { compareProductionPerYearDescription } from "@/data/descriptionData";
+import ChartExportMenu from "@/components/exportMenu/ChartExportMenu";
+import { toFileName } from "@/utils/chartExport";
 
 const FORECAST_YEARS = 3;
+const CHART_ID = "production-trend-forecast";
 
 interface TrendForecastChartProps {
   delivery: YearlyDeliveryRow[];
@@ -95,6 +98,7 @@ export default function TrendForecastChart({
 
   const options: ApexOptions = {
     ...BASE_OPTIONS,
+    chart: { ...BASE_OPTIONS.chart, id: CHART_ID },
     colors: ["#465fff", "#344054", "#98a2b3"],
     stroke: { width: [3, 2, 2], dashArray: [0, 3, 6] },
     markers: { size: [4, 0, 4] },
@@ -112,18 +116,28 @@ export default function TrendForecastChart({
 
   return (
     <div>
-      <select
-        className={SELECT_CLASS}
-        value={selected}
-        onChange={(event) => onSelect(event.target.value)}
-      >
-        <option value={ALL_PLANTS}>Produktion, alla verk</option>
-        {municipalities.map((municipality) => (
-          <option key={municipality} value={municipality}>
-            Leverans, {municipality}
-          </option>
-        ))}
-      </select>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <select
+          className={SELECT_CLASS}
+          value={selected}
+          onChange={(event) => onSelect(event.target.value)}
+        >
+          <option value={ALL_PLANTS}>Produktion, alla verk</option>
+          {municipalities.map((municipality) => (
+            <option key={municipality} value={municipality}>
+              Leverans, {municipality}
+            </option>
+          ))}
+        </select>
+        {series.length > 0 && (
+          <ChartExportMenu
+            chartId={CHART_ID}
+            title="Trend och prognos"
+            subtitle={isProduction ? "Produktion, alla verk" : `Leverans, ${selected}`}
+            fileName={toFileName("trend-och-prognos", selected)}
+          />
+        )}
+      </div>
 
       {series.length === 0 ? (
         <p className="mt-4 text-sm text-gray-500">Minst två hela år behövs för en trend.</p>

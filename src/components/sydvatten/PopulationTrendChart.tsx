@@ -7,6 +7,8 @@ import type { PopulationRow } from "@/types/APItypes";
 import { cn } from "@/utils";
 import DescriptionModalButton from "../descriptionModal/DescriptionModalButton";
 import { nodataDescription } from "@/data/descriptionData";
+import ChartExportMenu from "@/components/exportMenu/ChartExportMenu";
+import { toFileName } from "@/utils/chartExport";
 
 interface PopulationTrendChartProps {
   /** Kommunens namn som i databasen, t.ex. "Malmö" */
@@ -68,9 +70,16 @@ export default function PopulationTrendChart({ municipality }: PopulationTrendCh
   const yearlyChange =
     latest && first && years > 0 ? (latest.population / first.population) ** (1 / years) - 1 : 0;
 
+  const chartId = `population-${toFileName(municipality)}`;
+  const subtitle =
+    first && latest
+      ? t("municipality.population.subtitle", { municipality, from: first.year, to: latest.year })
+      : municipality;
+
   const options: ApexOptions = {
     colors: ["#465FFF"],
     chart: {
+      id: chartId,
       fontFamily: "Outfit, sans-serif",
       type: "area",
       height: 280,
@@ -130,19 +139,21 @@ export default function PopulationTrendChart({ municipality }: PopulationTrendCh
 
   return (
     <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/3 sm:p-6">
-      <div className="mb-5">
-        <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-          {t("municipality.population.title")}
-        </h3>
-        <p className="text-sm text-gray-500 dark:text-gray-400">
-          {first && latest
-            ? t("municipality.population.subtitle", {
-                municipality,
-                from: first.year,
-                to: latest.year,
-              })
-            : municipality}
-        </p>
+      <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
+            {t("municipality.population.title")}
+          </h3>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{subtitle}</p>
+        </div>
+        {status === "done" && sorted.length > 0 && (
+          <ChartExportMenu
+            chartId={chartId}
+            title={t("municipality.population.title")}
+            subtitle={subtitle}
+            fileName={toFileName("befolkning", municipality)}
+          />
+        )}
       </div>
 
       {latest && first && (

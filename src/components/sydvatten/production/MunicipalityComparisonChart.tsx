@@ -6,6 +6,10 @@ import { BASE_OPTIONS, SELECT_CLASS } from "@/utils/chart";
 import { deliveryPerInhabitant, formatNumber, populationFor } from "@/utils/production";
 import DescriptionModalButton from "@/components/descriptionModal/DescriptionModalButton";
 import { compareProductionPerYearDescription } from "@/data/descriptionData";
+import ChartExportMenu from "@/components/exportMenu/ChartExportMenu";
+import { toFileName } from "@/utils/chartExport";
+
+const CHART_ID = "production-municipality-comparison";
 
 interface MunicipalityComparisonChartProps {
   delivery: YearlyDeliveryRow[];
@@ -45,6 +49,7 @@ export default function MunicipalityComparisonChart({
     ...BASE_OPTIONS,
     chart: {
       ...BASE_OPTIONS.chart,
+      id: CHART_ID,
       events: {
         // Clicking a bar selects that municipality in the trend chart.
         dataPointSelection: (_event, _chart, config) => {
@@ -75,17 +80,25 @@ export default function MunicipalityComparisonChart({
 
   return (
     <div>
-      <select
-        className={SELECT_CLASS}
-        value={year}
-        onChange={(event) => setYear(Number(event.target.value))}
-      >
-        {years.map((y) => (
-          <option key={y} value={y}>
-            {y}
-          </option>
-        ))}
-      </select>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <select
+          className={SELECT_CLASS}
+          value={year}
+          onChange={(event) => setYear(Number(event.target.value))}
+        >
+          {years.map((y) => (
+            <option key={y} value={y}>
+              {y}
+            </option>
+          ))}
+        </select>
+        <ChartExportMenu
+          chartId={CHART_ID}
+          title="Leverans per invånare, per kommun"
+          subtitle={String(year)}
+          fileName={toFileName("leverans-per-invanare", String(year))}
+        />
+      </div>
       <Chart options={options} series={series} type="bar" height={420} />
       <DescriptionModalButton data={compareProductionPerYearDescription}/>
     </div>

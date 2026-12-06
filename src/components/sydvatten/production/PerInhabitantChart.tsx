@@ -9,6 +9,10 @@ import {
   monthlyProductionPerInhabitant,
   type MonthlyProduction,
 } from "@/utils/production";
+import ChartExportMenu from "@/components/exportMenu/ChartExportMenu";
+import { toFileName } from "@/utils/chartExport";
+
+const CHART_ID = "production-per-inhabitant";
 
 interface PerInhabitantChartProps {
   monthlyTotal: MonthlyProduction[];
@@ -33,6 +37,7 @@ export default function PerInhabitantChart({
 
   const options: ApexOptions = {
     ...BASE_OPTIONS,
+    chart: { ...BASE_OPTIONS.chart, id: CHART_ID },
     colors: [PLANT_COLORS[ALL_PLANTS]],
     stroke: { width: 2, curve: "smooth" },
     xaxis: {
@@ -47,5 +52,21 @@ export default function PerInhabitantChart({
     tooltip: { y: { formatter: (value) => `${formatNumber(value)} L/inv/dygn` } },
   };
 
-  return <Chart options={options} series={series} type="line" height={260} />;
+  const period = rows.length
+    ? `${formatMonth(rows[0].month)} – ${formatMonth(rows[rows.length - 1].month)}`
+    : "";
+
+  return (
+    <div>
+      <div className="flex justify-end">
+        <ChartExportMenu
+          chartId={CHART_ID}
+          title="Produktion per invånare"
+          subtitle={[ALL_PLANTS, period].filter(Boolean).join(" · ")}
+          fileName={toFileName("produktion-per-invanare", period)}
+        />
+      </div>
+      <Chart options={options} series={series} type="line" height={260} />
+    </div>
+  );
 }

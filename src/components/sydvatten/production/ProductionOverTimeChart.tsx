@@ -6,6 +6,10 @@ import {
   formatNumber,
   type MonthlyProduction,
 } from "@/utils/production";
+import ChartExportMenu from "@/components/exportMenu/ChartExportMenu";
+import { toFileName } from "@/utils/chartExport";
+
+const CHART_ID = "production-over-time";
 
 interface ProductionOverTimeChartProps {
   // Key = plant name or "Alla verk", value = production per month.
@@ -27,6 +31,7 @@ export default function ProductionOverTimeChart({ monthly }: ProductionOverTimeC
 
   const options: ApexOptions = {
     ...BASE_OPTIONS,
+    chart: { ...BASE_OPTIONS.chart, id: CHART_ID },
     colors: names.map((name) => PLANT_COLORS[name]),
     stroke: { width: 2, curve: "smooth" },
     xaxis: {
@@ -41,5 +46,21 @@ export default function ProductionOverTimeChart({ monthly }: ProductionOverTimeC
     tooltip: { y: { formatter: (value) => `${formatNumber(value)} m³` } },
   };
 
-  return <Chart options={options} series={series} type="line" height={350} />;
+  const period = months.length
+    ? `${formatMonth(months[0])} – ${formatMonth(months[months.length - 1])}`
+    : undefined;
+
+  return (
+    <div>
+      <div className="flex justify-end">
+        <ChartExportMenu
+          chartId={CHART_ID}
+          title="Produktion per verk"
+          subtitle={period}
+          fileName={toFileName("produktion-per-verk", period ?? "")}
+        />
+      </div>
+      <Chart options={options} series={series} type="line" height={350} />
+    </div>
+  );
 }

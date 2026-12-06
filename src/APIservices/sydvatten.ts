@@ -48,17 +48,18 @@ export function getDailyProduction(
   fromDate: string,
   toDate: string,
 ): Promise<DailyProductionRow[]> {
-  return getData(
-    `/production/avg/period/plant/${encodeURIComponent(plant)}/daily` +
+  // Raderna innehåller inte verket, så det läggs till här.
+  return getData<Omit<DailyProductionRow, "plant">>(
+    `/production/plant/${encodeURIComponent(plant)}/period/daily/avg` +
       `?from_date=${fromDate}&to_date=${toDate}`,
-  );
+  ).then((rows) => rows.map((row) => ({ ...row, plant })));
 }
 
 export function getYearlyDelivery(
   fromYear: number,
   toYear: number,
 ): Promise<YearlyDeliveryRow[]> {
-  return getData(`/flow/sum/yearly?from_year=${fromYear}&to_year=${toYear}`);
+  return getData(`/flow/period/yearly/sum?from_year=${fromYear}&to_year=${toYear}`);
 }
 
 export function getPopulation(): Promise<PopulationRow[]> {

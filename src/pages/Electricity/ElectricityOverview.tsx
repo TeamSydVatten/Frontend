@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { MdElectricBolt } from "react-icons/md";
 import { electricityDataById } from "@/data/electricityData";
-import fetchAPI from "@/APIservices/APIClient";
+import { getPowerDaily } from "@/APIservices/power";
 import ElectricityLineChart from "@/components/sydvatten/electricity/ElectricityLineChart";
 import ExportMenu from "@/components/exportMenu/ExportMenu";
 import { exportChartPng, toFileName } from "@/utils/chartExport";
@@ -20,7 +20,7 @@ import { isoDate, useLatestPowerDate } from "@/hooks/useLatestPowerDate";
 import DescriptionModalButton from "@/components/descriptionModal/DescriptionModalButton";
 import { electricityPeriodDescription, nodataDescription } from "@/data/descriptionData";
 
-// /power/period skickar timvärden, så längre perioder än ett år blir tunga
+// Ett anrop per anläggning, så perioden begränsas till ett år
 const MAX_PERIOD_DAYS = 365;
 const POWER_PRESETS = [
   { labelKey: "dateRange.presets.week", days: 7 },
@@ -165,7 +165,7 @@ export default function ElOverview() {
 
         // Hämta även lika lång period innan, för jämförelsen
         const from = new Date(range.from.getTime() - period * DAY_MS);
-        const response = (await fetchAPI.getPowerPeriod(
+        const response = (await getPowerDaily(
           isoDate(from),
           isoDate(range.to),
         )) as PowerResponse;
