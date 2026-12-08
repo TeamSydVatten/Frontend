@@ -14,6 +14,7 @@ type Props = {
   title: string;  // visas i kortet, t.ex. "Vomb"
   color: string;  // sjöns färg, t.ex. LAKE_COLORS.vomb
   defaultRange?: DateRangeValue;
+  target? : number; //värde att sätta som målvärde i grafen
 };
 
 const GRAY = "#98a2b3";
@@ -80,7 +81,7 @@ const buildSeries = (
 
 /* ---------- komponenten ---------- */
 
-export default function LakeCard({ lake, title, color, defaultRange }: Props) {
+export default function LakeCard({ lake, title, color, defaultRange , target}: Props) {
   const [level, setLevel] = useState<ChartPoint[]>([]);
   const [precip, setPrecip] = useState<ChartPoint[]>([]);
   const [temperature, setTemperature] = useState<ChartPoint[]>([]);

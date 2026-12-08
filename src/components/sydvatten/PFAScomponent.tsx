@@ -497,7 +497,10 @@ export default function PfasOverview() {
             Samtliga värden anges i ng/l. &lt;0,2 innebär att halten
             ligger under rapporteringsgränsen.
           </p>
-
+          
+          <p className="mt-4 text-xs text-muted-foreground">
+            Alla värden är baserade på Hållbarhetsrapporten 2025 och innehåller ingen riktig data. De är endast avsedda för demonstration och testning.
+          </p>
         </CardContent>
       </Card>
 

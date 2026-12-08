@@ -25,48 +25,48 @@ export type NavItem = {
 
 export const navItems: NavItem[] = [
   {
-    icon: <IoWater/>,
-    name: "Vatten",
-    key: "lakes",
-    subItems: [
-      
-      { name: "Vombsjön", key: "vomb", path: "/vomb" },
-      { name: "Ringsjön", key: "ringsjon", path: "/ringsjon" },
-      { name: "Bolmen", key: "bolmen", path: "/bolmen" }],
-  },
-   {
     icon: <IoLeaf/>,
     name: "Sustainability",
     key: "sustainabilityPage",
     path: "/sustainabilityPage"
   },
- 
+  
   {
-    icon: <IoArrowForward/>,
-    name: "Flöde",
-    key: "flowoverview",
-    path: "/flowoverview"
+    icon: <IoWater/>,
+    name: "Vatten",
+    key: "lakes",
+    subItems: [
+      { name: "Lake Metrics", key: "lakes", path: "/LakeMetrics" },
+      { name: "Flöde", key: "flowoverview", path: "/flowoverview"},
+      ],
   },
+   
   {
     icon: <IoBusiness/>,
     name: "Verk",
     key: "verk",
-    subItems: [
-      { name: "production", key: "production", path: "/production" },
-      { name: "Vombsjön", key: "vombverket", path: "/vombverket" },
-      { name: "Ringsjön", key: "ringsjoverket", path: "/ringsjoverket" },
-    ],
+    path: "/production", 
   },
+
+  
 
   {
     icon: <IoMap/>,
     name: "Kommuner",
-    key: "kommuner",
+    key: "waterconsumption",
     subItems: [
-      { name: "Kartöversikt", key: "kommunoversikt", path: "/kommuner" },
+      { name: "Kartöversikt", key: "waterconsumption", path: "/kommuner" },
       { name: "Specifik Kommun", key: "specificMunicipality", path: "/specificMunicipality" }
     ],
   },
+
+  {
+    icon: <IoWater/>,
+    name: "Water Quality",
+    key: "waterquality",
+    path: "/waterquality",
+  },
+  
   {
     icon: <IoFlash/>,
     name: "El",

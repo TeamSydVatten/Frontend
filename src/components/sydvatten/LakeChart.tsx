@@ -164,7 +164,7 @@ export default function LakeChart({
   title = "Översikt", subtitle, series, history = [],
   range, onRangeChange, minDate, maxDate, leftLabel, rightLabel, leftMin, rightMin, loading, error,
 }: LakeChartProps) {
-  const [showHistory, setShowHistory] = useState(true);
+  const [showHistory, setShowHistory] = useState(false);
 
   const card = "rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]";
   const name = subtitle ?? title;

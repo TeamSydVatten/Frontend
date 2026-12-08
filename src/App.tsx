@@ -8,21 +8,23 @@ import Blank from "./pages/TailAdminPages/OtherPage/Blank";
 import NotFound from "./pages/TailAdminPages/OtherPage/NotFound";
 import Badges from "./pages/TailAdminPages/UiElements/Badges";
 import Buttons from "./pages/TailAdminPages/UiElements/Buttons";
-import Bolmen from "./pages/Sjöar/Bolmen";
-import Vomb from "./pages/Sjöar/Vomb";
-import Ringsjon from "./pages/Sjöar/Ringsjon";
-import Vombverket from "./pages/Verk/Vombverket";
-import Ringsjoverket from "./pages/Verk/Ringsjoverket";
-import Kommuner from "./pages/Kommuner/Kommuner";
+import Bolmen from "./pages/Sjönivåer/Bolmen";
+import Vomb from "./pages/Sjönivåer/Vomb";
+import Ringsjon from "./pages/Sjönivåer/Ringsjon";
+import Vombverket from "./pages/Produktion/Vombverket";
+import Ringsjoverket from "./pages/Produktion/Ringsjoverket";
+import Kommuner from "./pages/Vattenförbrukning/WaterUsage";
 import ElOverview from "./pages/Electricity/ElectricityOverview";
 import { AllaMatare } from "./pages/Electricity/EveryMeter";
 import Analysvy from "./pages/Analysvy";
-import VerkOverview from "./pages/Verk/VerkOverview";
+import VerkOverview from "./pages/Produktion/VerkOverview";
 import FlowOverview from "./pages/FlowOverView";
-import Production from "./pages/Verk/ProductionDelivery";
-import SpecificMunicipalityView from "./pages/Kommuner/SpecificMunicipalityView";
+import Production from "./pages/Produktion/ProductionDelivery";
+import SpecificMunicipalityView from "./pages/Vattenförbrukning/SpecificMunicipalityView";
 
 import SustainabilityPage from "./pages/Sustainability/SustainabilityPage";
+import LakeMetrics from "./pages/Sjönivåer/LakeMetrics";
+import WaterQuality from "./pages/Vattenkvalitet/WaterQuality";
 export default function App() {
   return (
     <>
@@ -45,9 +47,8 @@ export default function App() {
             <Route path="/flowoverview" element={<FlowOverview/>}/>
             <Route path="/production" element={<Production/>}/>
             <Route path="/specificMunicipality" element={<SpecificMunicipalityView/>}/>
-            <Route path="/sustainabilityPage" element={<SustainabilityPage/>}/>
-            
-            
+            <Route path="/waterquality" element={<WaterQuality/>}/>
+            <Route path="/LakeMetrics" element={<LakeMetrics/>}/>
             <Route path="/sustainabilityPage" element={<SustainabilityPage/>}/>
             {/* Others Page */}
             <Route path="/blank" element={<Blank />} />

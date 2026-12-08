@@ -1,4 +1,3 @@
-import DescriptionOfData from '@/components/sydvatten/DescriptionOfData'
 import SkaneOverview from '@/components/sydvatten/municipalities/SkaneOverview'
 import MunicipalityWaterUsageTable from '@/components/sydvatten/municipalities/MunicipalityUsageTable'
 import ComponentCard from '@/components/TailAdminComponents/common/ComponentCard'
