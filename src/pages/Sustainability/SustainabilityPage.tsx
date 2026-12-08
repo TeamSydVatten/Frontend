@@ -19,7 +19,10 @@ const SustainabilityPage = () => {
         title="Hållbarhetsöversikt"
         desc="Övergripande nyckeltal för Sydvattens hållbarhetsutveckling."
       >
-        SustainabilityOverview
+        <p>
+          SustainabilityOverview
+        </p>
+        
       </ComponentCard>
 
       {/* Vattenanvändning */}
@@ -79,13 +82,6 @@ const SustainabilityPage = () => {
         </ComponentCard>
 
       </div>
-
-      <ComponentCard
-        title="Vattenproduktion"
-        desc="Produktionsvolymer och utveckling vid Vombverket och Ringsjöverket."
-      >
-        WaterProductionChart
-      </ComponentCard>
 
       
     </div>

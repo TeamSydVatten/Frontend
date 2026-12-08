@@ -73,9 +73,11 @@ const DEFAULT_COLORS = ["#2563EB", "#93C5FD", "#F97316", "#10B981", "#8B5CF6"];
 
 function ChartCore({
   chartId, series, compact = false, leftLabel, rightLabel, leftMin, rightMin,
+  height, legend, dateFormat,
 }: {
   chartId?: string; series: LakeSeries[]; compact?: boolean;
   leftLabel?: string; rightLabel?: string; leftMin?: number; rightMin?: number;
+  height?: number; legend?: boolean; dateFormat?: string;
 }) {
   const apexSeries = useMemo(
     () => series.map((s) => ({
@@ -106,9 +108,9 @@ function ChartCore({
         opposite: isRight || isTemperature,
         show: isOwner,
         labels: {
-        // Apex kan anropa formatteraren med något som inte är ett tal
-        formatter: (v: number) =>
-          typeof v === "number" && Number.isFinite(v) ? v.toFixed(isRight ? 0 : 1) : "",
+          // Apex kan anropa formatteraren med något som inte är ett tal
+          formatter: (v: number) =>
+            typeof v === "number" && Number.isFinite(v) ? v.toFixed(isRight ? 0 : 1) : "",
           style: { colors: ["#6B7280"] },
         },
       };
@@ -127,7 +129,7 @@ function ChartCore({
         zoom: { enabled: false },
         animations: { enabled: !compact },
       },
-      legend: { show: !compact, position: "top", horizontalAlign: "left" },
+      legend: { show: legend ?? !compact, position: "top", horizontalAlign: "left" },
       stroke: { curve: "smooth", width: series.map((s) => (s.type === "bar" ? 0 : 2)) },
       fill: {
         type: series.map((s) => (s.type === "area" ? "gradient" : "solid")),
@@ -150,12 +152,65 @@ function ChartCore({
         tooltip: { enabled: false },
       },
       yaxis,
-      tooltip: { shared: true, x: { format: "d MMM yyyy" } },
+      tooltip: {
+        shared: true,
+        intersect: false,
+        // Egen tooltip: samlar alla serier för samma dag i en och samma ruta,
+        // oavsett om serierna har olika tidsstämplar eller diagramtyper
+        custom: ({ seriesIndex, dataPointIndex, w }) => {
+          const hoveredX: number | undefined =
+            w.globals.seriesX?.[seriesIndex]?.[dataPointIndex] ??
+            w.globals.seriesX?.[0]?.[dataPointIndex];
+          if (hoveredX === undefined) return "";
+
+          const dayKey = (ms: number) => new Date(ms).toDateString();
+          const day = dayKey(hoveredX);
+          const withYear = (dateFormat ?? "d MMM yyyy").includes("yyyy");
+          const title = new Date(hoveredX).toLocaleDateString("sv-SE", {
+            day: "numeric",
+            month: "short",
+            ...(withYear ? { year: "numeric" } : {}),
+          });
+
+          const rows = series
+            .map((s, i) => {
+              // Närmaste punkt samma dag (om det finns flera per dag)
+              let best: ChartPoint | undefined;
+              for (const p of s.data) {
+                if (dayKey(p.x) !== day) continue;
+                if (!best || Math.abs(p.x - hoveredX) < Math.abs(best.x - hoveredX)) best = p;
+              }
+              if (!best || !Number.isFinite(best.y)) return "";
+              const color = s.color ?? DEFAULT_COLORS[i % DEFAULT_COLORS.length];
+              const value = best.y.toLocaleString("sv-SE", { maximumFractionDigits: 2 });
+              return `
+                <div class="apexcharts-tooltip-series-group apexcharts-active" style="display:flex;order:${i}">
+                  <span class="apexcharts-tooltip-marker" style="background-color:${color}"></span>
+                  <div class="apexcharts-tooltip-text">
+                    <div class="apexcharts-tooltip-y-group">
+                      <span class="apexcharts-tooltip-text-y-label">${s.name}: </span>
+                      <span class="apexcharts-tooltip-text-y-value">${value}</span>
+                    </div>
+                  </div>
+                </div>`;
+            })
+            .join("");
+
+          return `<div class="apexcharts-tooltip-title">${title}</div>${rows}`;
+        },
+      },
       noData: { text: "Ingen data för perioden" },
     };
-  }, [chartId, series, compact, leftLabel, rightLabel, leftMin, rightMin]);
+  }, [chartId, series, compact, leftLabel, rightLabel, leftMin, rightMin, legend, dateFormat]);
 
-  return <Chart options={options} series={apexSeries} type="line" height={compact ? 130 : 320} />;
+  return (
+    <Chart
+      options={options}
+      series={apexSeries}
+      type="line"
+      height={height ?? (compact ? 130 : 320)}
+    />
+  );
 }
 
 /* ---------- huvudkomponenten ---------- */
@@ -169,6 +224,44 @@ export default function LakeChart({
   const card = "rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]";
   const name = subtitle ?? title;
   const chartId = `lake-${toFileName(name)}`;
+
+  // Historiken grupperas per serie (temperatur, vattennivå, nederbörd),
+  // med en linje per år i årets färg
+  const historyCharts = useMemo(() => {
+    const baseYear = range.from.getFullYear();
+    const wraps = range.to.getFullYear() > baseYear; // perioden går över nyår
+
+    // Flytta en tidpunkt till referensåret så att alla år hamnar ovanpå varandra
+    const align = (ms: number) => {
+      const d = new Date(ms);
+      const afterStart =
+        d.getMonth() > range.from.getMonth() ||
+        (d.getMonth() === range.from.getMonth() && d.getDate() >= range.from.getDate());
+      const year = baseYear + (wraps && !afterStart ? 1 : 0);
+      return new Date(year, d.getMonth(), d.getDate(), d.getHours()).getTime();
+    };
+
+    const byName = new Map<string, { axis: LakeSeries["axis"]; series: LakeSeries[] }>();
+    for (const row of history) {
+      for (const s of row.series) {
+        const entry = byName.get(s.name) ?? { axis: s.axis ?? "left", series: [] };
+        entry.series.push({
+          name: row.label,   // legend/tooltip visar året
+          type: s.type,
+          axis: s.axis,
+          color: row.color,  // årets färg
+          data: s.data.map((p) => ({ x: align(p.x), y: p.y })),
+        });
+        byName.set(s.name, entry);
+      }
+    }
+
+    // Ordning: temperatur, vattennivå (vänster), nederbörd (höger)
+    const rank = (a: LakeSeries["axis"]) => (a === "temperature" ? 0 : a === "right" ? 2 : 1);
+    return [...byName.entries()]
+      .map(([chartTitle, v]) => ({ title: chartTitle, ...v }))
+      .sort((a, b) => rank(a.axis) - rank(b.axis));
+  }, [history, range]);
 
   return (
     <div className="space-y-5">
@@ -211,7 +304,7 @@ export default function LakeChart({
           </div>
           <DescriptionModalButton data={lakeDataDescription}/>
         </div>
-        
+
       </section>
 
       {/* ===== Historik ===== */}
@@ -232,19 +325,25 @@ export default function LakeChart({
           </header>
 
           <div className="space-y-3">
-            {history.map((h) => (
-              <div key={h.label} className="rounded-xl border border-gray-200 px-3 pb-1 pt-2 dark:border-gray-800">
-                <div className="flex items-center gap-2 text-lg font-semibold text-gray-900 dark:text-white/90">
-                  <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: h.color }} />
-                  {h.label}
-                </div>
-                <ChartCore series={h.series} compact leftMin={leftMin} rightMin={rightMin} />
+            {historyCharts.map((c) => (
+              <div key={c.title} className="rounded-xl border border-gray-200 px-3 pb-1 pt-2 dark:border-gray-800">
+                <div className="text-lg font-semibold text-gray-900 dark:text-white/90">{c.title}</div>
+                <ChartCore
+                  series={c.series}
+                  height={200}
+                  legend={false}
+                  dateFormat="d MMM"
+                  leftLabel={leftLabel}
+                  rightLabel={rightLabel}
+                  leftMin={leftMin}
+                  rightMin={rightMin}
+                />
               </div>
             ))}
           </div>
         </section>
       )}
-      
+
     </div>
   );
 }
