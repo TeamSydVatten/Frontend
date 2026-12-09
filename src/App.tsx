@@ -8,23 +8,23 @@ import Blank from "./pages/TailAdminPages/OtherPage/Blank";
 import NotFound from "./pages/TailAdminPages/OtherPage/NotFound";
 import Badges from "./pages/TailAdminPages/UiElements/Badges";
 import Buttons from "./pages/TailAdminPages/UiElements/Buttons";
-import Bolmen from "./pages/Sjönivåer/Bolmen";
-import Vomb from "./pages/Sjönivåer/Vomb";
-import Ringsjon from "./pages/Sjönivåer/Ringsjon";
-import Vombverket from "./pages/Produktion/Vombverket";
-import Ringsjoverket from "./pages/Produktion/Ringsjoverket";
-import Kommuner from "./pages/Vattenförbrukning/WaterUsage";
+import Bolmen from "./pages/LakeLevels/Bolmen";
+import Vomb from "./pages/LakeLevels/Vomb";
+import Ringsjon from "./pages/LakeLevels/Ringsjon";
+import Vombverket from "./pages/Production/Vombverket";
+import Ringsjoverket from "./pages/Production/Ringsjoverket";
+import Kommuner from "./pages/WaterUsage/WaterUsage";
 import ElOverview from "./pages/Electricity/ElectricityOverview";
 import { AllaMatare } from "./pages/Electricity/EveryMeter";
-import Analysvy from "./pages/Analysvy";
-import VerkOverview from "./pages/Produktion/VerkOverview";
+import Analysvy from "./pages/AnalysisView";
+import VerkOverview from "./pages/Production/VerkOverview";
 import FlowOverview from "./pages/FlowOverView";
-import Production from "./pages/Produktion/ProductionDelivery";
-import SpecificMunicipalityView from "./pages/Vattenförbrukning/SpecificMunicipalityView";
+import Production from "./pages/Production/ProductionDelivery";
+import SpecificMunicipalityView from "./pages/WaterUsage/SpecificMunicipalityView";
 
 import SustainabilityPage from "./pages/Sustainability/SustainabilityPage";
-import LakeMetrics from "./pages/Sjönivåer/LakeMetrics";
-import WaterQuality from "./pages/Vattenkvalitet/WaterQuality";
+import LakeMetrics from "./pages/LakeLevels/LakeMetrics";
+import WaterQuality from "./pages/WaterQuality/WaterQuality";
 export default function App() {
   return (
     <>

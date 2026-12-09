@@ -16,7 +16,7 @@ export type MunicipalityStats = {
 async function loadAll(): Promise<Record<string, MunicipalityStats>> {
   const [populationRes, flowRes] = await Promise.all([
     fetchAPI.getPopulationLatest(),
-    fetchAPI.getNetFlowYearly(YEARS[YEARS.length - 1], YEARS[0]),
+    fetchAPI.getYearlySum(YEARS[YEARS.length - 1], YEARS[0]),
   ]);
 
   const popByName = new Map<string, number>(
