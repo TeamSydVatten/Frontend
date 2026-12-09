@@ -3,6 +3,7 @@ import PageBreadcrumb from "@/components/TailAdminComponents/common/PageBreadCru
 import ComponentCard from "@/components/TailAdminComponents/common/ComponentCard"
 import MunicipalityWaterUsageTable from "@/components/sydvatten/municipalities/MunicipalityUsageTable"
 import { IoLeaf } from "react-icons/io5"
+import TwoPercentGoal from "@/components/sydvatten/TwoPercentGoal"
 
 const SustainabilityPage = () => {
   return (
@@ -35,13 +36,9 @@ const SustainabilityPage = () => {
           WaterConsumptionChart
         </ComponentCard>
 
-        <ComponentCard
-          title="Tvåprocentsmålet"
-          desc="Uppföljning av målet att minska vattenförbrukningen med 2 % per år."
-          icon={IoLeaf}
-        >
-          WaterReductionGoal
-        </ComponentCard>
+        
+          <TwoPercentGoal/>
+        
 
       </div>
 

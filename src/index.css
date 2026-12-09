@@ -252,13 +252,13 @@
   background:
     radial-gradient(
       ellipse at 0% 0%,
-      #263f30 0%,
-      transparent 60%
+      #021108 0%,
+      transparent 90%
     ),
     linear-gradient(
       135deg,
-      #052b15 0%,
-      #072512 45%,
+      #011308 40%,
+      #031b0c 80%,
       #001a0b 100%
     );
 }
