@@ -8,6 +8,7 @@ import LakeChart, {
 } from "@/components/sydvatten/LakeChart";
 import { PRECIPITATION_COLOR, TEMPERATURE_COLOR } from "@/utils/chart";
 import { TEMPERATURE_STATIONS } from "@/utils/tempStations";
+import LakeInsights from "./LakeInsights";
 
 type Props = {
   lake: string;   // namn i API:t, t.ex. "vomb"
@@ -15,6 +16,12 @@ type Props = {
   color: string;  // sjöns färg, t.ex. LAKE_COLORS.vomb
   defaultRange?: DateRangeValue;
   target? : number; //värde att sätta som målvärde i grafen
+};
+
+// TILLFÄLLIGT: period där det finns data för alla tre serierna
+const TEMP_RANGE: DateRangeValue = {
+  from: new Date(2026, 8, 1),   // 1 september (månad 8 = september, räknas från 0)
+  to: new Date(2026, 8, 30),    // 30 september
 };
 
 const GRAY = "#98a2b3";
@@ -25,7 +32,7 @@ const STATIONS: Partial<Record<string, { id: string; name: string }>> = {
   bolmen: TEMPERATURE_STATIONS.bolmen,
 };
 
-// Fallback: senaste 25 dagarna
+// Använd denna istället för TEMP_RANGE när du vill visa de senaste n dagarna. Exempel: lastDays(30) = senaste 30 dagarna.
 const lastDays = (n: number): DateRangeValue => {
   const to = new Date();
   const from = new Date(to.getFullYear(), to.getMonth(), to.getDate() - n);
@@ -86,7 +93,7 @@ export default function LakeCard({ lake, title, color, defaultRange , target}: P
   const [precip, setPrecip] = useState<ChartPoint[]>([]);
   const [temperature, setTemperature] = useState<ChartPoint[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [range, setRange] = useState<DateRangeValue>(defaultRange ?? lastDays(25));
+  const [range, setRange] = useState<DateRangeValue>(TEMP_RANGE);
   const station = STATIONS[lake];
 
   // Hämta om när sjön byts
@@ -160,6 +167,7 @@ export default function LakeCard({ lake, title, color, defaultRange , target}: P
   );
 
   return (
+    <>
     <LakeChart
       subtitle={title}
       range={range}
@@ -170,5 +178,13 @@ export default function LakeCard({ lake, title, color, defaultRange , target}: P
       series={series}
       history={history}
     />
-  );
+
+    <LakeInsights
+        level={level}
+        precip={precip}
+        range={range}
+        years={HISTORY_YEARS - 1}
+      />
+  
+  </>);
 }

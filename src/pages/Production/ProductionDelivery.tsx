@@ -20,6 +20,7 @@ import PageMeta from "@/components/TailAdminComponents/common/PageMeta";
 import PageBreadcrumb from "@/components/TailAdminComponents/common/PageBreadCrumb";
 import DescriptionModalButton from "@/components/descriptionModal/DescriptionModalButton";
 import { compareProductionPerYearDescription, productionDescription } from "@/data/descriptionData";
+import { ChartPieDonutText } from "@/components/sydvatten/ExampleBarChart";
 
 // Fetch everything from this date. The API only returns days that have data.
 const FROM_DATE = "2000-01-01";
@@ -128,7 +129,10 @@ export default function ProductionDelivery() {
         />
         <DescriptionModalButton data={compareProductionPerYearDescription}/>
       </ComponentCard>
-
+      <div className="grid grid-cols-2 gap-6">
+        <ChartPieDonutText/>
+      </div>
+   
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         <div className="min-w-0 xl:col-span-5">
           <ComponentCard
@@ -144,7 +148,9 @@ export default function ProductionDelivery() {
             />
           </ComponentCard>
         </div>
+        
 
+        
         <div className="min-w-0 xl:col-span-7">
           <ComponentCard
             title="Trend och prognos"

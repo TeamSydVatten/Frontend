@@ -2,7 +2,6 @@ import PageMeta from "@/components/TailAdminComponents/common/PageMeta"
 import PageBreadcrumb from "@/components/TailAdminComponents/common/PageBreadCrumb"
 import ComponentCard from "@/components/TailAdminComponents/common/ComponentCard"
 import MunicipalityWaterUsageTable from "@/components/sydvatten/municipalities/MunicipalityUsageTable"
-import { IoLeaf } from "react-icons/io5"
 import TwoPercentGoal from "@/components/sydvatten/TwoPercentGoal"
 
 const SustainabilityPage = () => {

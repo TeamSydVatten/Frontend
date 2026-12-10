@@ -273,8 +273,8 @@ export default function LakeChart({
               <Waves/>
             </div>
             <div>
-              <h3 className="text-2xl font-semibold text-gray-900 dark:text-white/90">{title}</h3>
-              {subtitle && <p className="text-base text-gray-500 dark:text-gray-400">{subtitle}</p>}
+              <h3 className="text-2xl font-semibold text-gray-900 dark:text-white/90">{subtitle}</h3>
+              {subtitle && <p className="text-base text-gray-500 dark:text-gray-400">Översikt</p>}
             </div>
           </div>
 
@@ -295,14 +295,26 @@ export default function LakeChart({
 
         {error && <p className="mb-3 text-sm text-red-600">Kunde inte hämta data: {error}</p>}
 
-        <div className={`rounded-xl border border-gray-200 p-3 transition-opacity dark:border-gray-800 ${loading ? "opacity-60" : ""}`}>
+        <div className={` border-gray-200 p-3 transition-opacity dark:border-gray-800 ${loading ? "opacity-60" : ""}`}>
           <div className="max-w-full overflow-x-auto">
             <div className="min-w-160 2xl:min-w-full">
               <ChartCore chartId={chartId} series={series} leftLabel={leftLabel} rightLabel={rightLabel}
                          leftMin={leftMin} rightMin={rightMin} />
             </div>
           </div>
-          <DescriptionModalButton data={lakeDataDescription}/>
+          <div className="mt-3 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between"> 
+            <div>
+            <p className="mt-3 text-xs text-red-500 dark:text-red-500">
+              * Innehåller fullständig data fram till och med 2026-09-30. <br/>
+              * Meter över havet är ett dåligt riktmärke för Sydvatten (borde relatera till en fast nivå baserat på vattennivåmärke). <br/>
+             * Nederbörd innehåller endast data från 2026-08-19 till 2026-12-06.
+            </p>
+            </div>
+            <DescriptionModalButton data={lakeDataDescription}/>
+            
+          </div>
+            
+          
         </div>
 
       </section>
