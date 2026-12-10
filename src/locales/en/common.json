@@ -934,6 +934,9 @@
         "bar": "Stapeldiagram",
         "area": "Area"
       }
+    },
+    "history": {
+      "vsLastYear": "vs. samma period föregående år"
     }
   },
   "municipality": {
