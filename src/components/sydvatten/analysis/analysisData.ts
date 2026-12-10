@@ -26,6 +26,12 @@ export function monthsBetween(from: string, to: string) {
   return months;
 }
 
+// Samma datum n år bakåt, "2025-03-01" -> "2024-03-01". 29 feb blir 28 feb.
+export function yearsBack(date: string, n: number) {
+  const rest = date.slice(4) === "-02-29" ? "-02-28" : date.slice(4);
+  return `${Number(date.slice(0, 4)) - n}${rest}`;
+}
+
 // Slår ihop värden till ett per månad, antingen summa eller medel
 function perMonth(
   rows: { date: string; value: number }[],
@@ -83,4 +89,16 @@ export async function fetchMonthly(kpi: KpiId, from: string, to: string): Promis
     result[month] = totalPopulationFor(rows, names, Number(month.slice(0, 4)));
   }
   return result;
+}
+
+// Ett värde för hela perioden. null om någon månad saknar data,
+// annars ser ett halvt år ut som en minskning.
+export async function fetchPeriodTotal(kpi: KpiId, from: string, to: string): Promise<number | null> {
+  const monthly = await fetchMonthly(kpi, from, to);
+  const months = monthsBetween(from, to);
+  if (months.some((month) => monthly[month] === undefined)) return null;
+
+  const sum = months.reduce((total, month) => total + monthly[month], 0);
+  // Nivå och befolkning går inte att summera, där blir det ett medel
+  return kpi === "waterLevel" || kpi === "population" ? sum / months.length : sum;
 }

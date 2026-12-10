@@ -4,6 +4,7 @@ import ComponentCard from '@/components/TailAdminComponents/common/ComponentCard
 import DescriptionOfData from '@/components/sydvatten/DescriptionOfData'
 import KpiSelector from '@/components/sydvatten/analysis/KpiSelector'
 import AnalysisChart from '@/components/sydvatten/analysis/AnalysisChart'
+import HistoryCards from '@/components/sydvatten/analysis/HistoryCards'
 import { defaultAnalysisSelection, type AnalysisSelection } from '@/components/sydvatten/analysis/kpiOptions'
 import PageBreadcrumb from '@/components/TailAdminComponents/common/PageBreadCrumb'
 
@@ -17,6 +18,7 @@ const Analysvy = () => {
     <PageBreadcrumb pageTitle='Analysvy'/>
     <KpiSelector value={selection} onChange={setSelection} />
     <AnalysisChart selection={selection} />
+    <HistoryCards selection={selection} />
 
     <ComponentCard title="Hur analys ska se ut" >
        <DescriptionOfData description='Förklaring av issue finns nedan:'/>
