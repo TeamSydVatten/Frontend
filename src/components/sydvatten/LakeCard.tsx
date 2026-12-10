@@ -81,9 +81,9 @@ const buildSeries = (
   to: Date,
   waterColor: string,
 ): LakeSeries[] => [
-  { name: "Vattennivå", type: "area", color: waterColor, data: inRange(level, from, to) },
-  { name: "Nederbörd", type: "bar", color: PRECIPITATION_COLOR, axis: "right", data: inRange(precip, from, to) },
-  { name: "Temperatur", type: "line", color: TEMPERATURE_COLOR, axis: "temperature", data: inRange(temperature, from, to) },
+  { name: "Vattennivå", type: "area", color: waterColor, unit: "m", data: inRange(level, from, to) },
+  { name: "Nederbörd", type: "bar", color: PRECIPITATION_COLOR, axis: "right", unit: "mm", data: inRange(precip, from, to) },
+  { name: "Temperatur", type: "line", color: TEMPERATURE_COLOR, axis: "temperature", unit: "°C", data: inRange(temperature, from, to) },
 ];
 
 /* ---------- komponenten ---------- */

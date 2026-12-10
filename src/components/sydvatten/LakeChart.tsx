@@ -21,6 +21,7 @@ export interface LakeSeries {
   data: ChartPoint[];
   color?: string;
   axis?: "left" | "right" | "temperature"; // standard: left
+  unit?: string; // t.ex. "m", "mm", "°C"
 }
 
 export interface HistoryRow {
@@ -101,22 +102,20 @@ function ChartCore({
       const owner = isTemperature ? firstTemperature : isRight ? firstRight : firstLeft;
       const isOwner = owner === s.name;
       const min = isTemperature ? undefined : isRight ? rightMin : leftMin;
-      const titleText = isTemperature ? "Temperatur (°C)" : isRight ? rightLabel : leftLabel;
+      const unit = s.unit ? ` ${s.unit}` : "";
+      const decimals = isRight ? 0 : 1;
 
-      // Lägg bara med nycklar som har ett värde: Apex kan krascha på `undefined`
       const axis: YAxis = {
         opposite: isRight || isTemperature,
         show: isOwner,
         labels: {
-          // Apex kan anropa formatteraren med något som inte är ett tal
           formatter: (v: number) =>
-            typeof v === "number" && Number.isFinite(v) ? v.toFixed(isRight ? 0 : 1) : "",
+            typeof v === "number" && Number.isFinite(v) ? `${v.toFixed(decimals)}${unit}` : "",
           style: { colors: ["#6B7280"] },
         },
       };
       if (owner) axis.seriesName = owner;
       if (min !== undefined) axis.min = min;
-      if (!compact && isOwner && titleText) axis.title = { text: titleText };
       return axis;
     });
 
@@ -183,13 +182,14 @@ function ChartCore({
               if (!best || !Number.isFinite(best.y)) return "";
               const color = s.color ?? DEFAULT_COLORS[i % DEFAULT_COLORS.length];
               const value = best.y.toLocaleString("sv-SE", { maximumFractionDigits: 2 });
+              const unit = s.unit ? ` ${s.unit}` : "";
               return `
                 <div class="apexcharts-tooltip-series-group apexcharts-active" style="display:flex;order:${i}">
                   <span class="apexcharts-tooltip-marker" style="background-color:${color}"></span>
                   <div class="apexcharts-tooltip-text">
                     <div class="apexcharts-tooltip-y-group">
                       <span class="apexcharts-tooltip-text-y-label">${s.name}: </span>
-                      <span class="apexcharts-tooltip-text-y-value">${value}</span>
+                      <span class="apexcharts-tooltip-text-y-value">${value}${unit}</span>
                     </div>
                   </div>
                 </div>`;
@@ -230,7 +230,7 @@ export default function LakeChart({
   const historyCharts = useMemo(() => {
     const baseYear = range.from.getFullYear();
     const wraps = range.to.getFullYear() > baseYear; // perioden går över nyår
-
+      
     // Flytta en tidpunkt till referensåret så att alla år hamnar ovanpå varandra
     const align = (ms: number) => {
       const d = new Date(ms);
@@ -246,10 +246,11 @@ export default function LakeChart({
       for (const s of row.series) {
         const entry = byName.get(s.name) ?? { axis: s.axis ?? "left", series: [] };
         entry.series.push({
-          name: row.label,   // legend/tooltip visar året
+          name: row.label,
           type: s.type,
           axis: s.axis,
-          color: row.color,  // årets färg
+          color: row.color,
+          unit: s.unit,   // <-- ny rad
           data: s.data.map((p) => ({ x: align(p.x), y: p.y })),
         });
         byName.set(s.name, entry);
@@ -282,7 +283,7 @@ export default function LakeChart({
             <DateRangePicker value={range} onChange={onRangeChange}
                              minDate={minDate} maxDate={maxDate} />
             {history.length > 0 && (
-              <Switch checked={showHistory} onChange={setShowHistory} label="Visa historik" />
+              <Switch checked={showHistory} onChange={setShowHistory} label="Visa årsjämförelse" />
             )}
             <ChartExportMenu
               chartId={chartId}
@@ -305,7 +306,6 @@ export default function LakeChart({
           <div className="mt-3 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between"> 
             <div>
             <p className="mt-3 text-xs text-red-500 dark:text-red-500">
-              * Innehåller fullständig data fram till och med 2026-09-30. <br/>
               * Meter över havet är ett dåligt riktmärke för Sydvatten (borde relatera till en fast nivå baserat på vattennivåmärke). <br/>
              * Nederbörd innehåller endast data från 2026-08-19 till 2026-12-06.
             </p>
