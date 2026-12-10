@@ -183,6 +183,7 @@ export default function LakeCard({ lake, title, color, defaultRange , target}: P
         level={level}
         precip={precip}
         range={range}
+        temperature={temperature}
         years={HISTORY_YEARS - 1}
       />
   

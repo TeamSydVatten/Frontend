@@ -7,6 +7,7 @@ import type { ChartPoint, DateRangeValue } from "@/components/sydvatten/LakeChar
 interface LakeInsightsProps {
   level: ChartPoint[];   // dagsmedel av vattennivå (stigande x)
   precip: ChartPoint[];  // dygnssumma nederbörd (stigande x)
+  temperature?: ChartPoint[]; // dygnsmedeltemperatur (stigande x)
   range: DateRangeValue; // vald period
   years?: number;        // hur många år bakåt som ingår i jämförelsen (standard 4)
 }
@@ -14,6 +15,8 @@ interface LakeInsightsProps {
 type Delta = { text: string; dir: "up" | "down" | "flat" };
 
 /* ---------- hjälpfunktioner ---------- */
+
+const NO_POINTS: ChartPoint[] = [];
 
 const DAY = 86_400_000;
 
@@ -69,6 +72,15 @@ const precipDelta = (cur: number, ref: number): Delta => {
   };
 };
 
+// Skillnad i temperatur (grader)
+const tempDelta = (diff: number): Delta => {
+  const r = Math.round(diff * 10) / 10;
+  return {
+    text: `${sign(r)}${fmtNum(Math.abs(r), 1)} °C`,
+    dir: r > 0 ? "up" : r < 0 ? "down" : "flat",
+  };
+};
+
 /* ---------- liten ruta ---------- */
 
 function Stat({ label, value, sub, delta }: {
@@ -92,7 +104,9 @@ function Stat({ label, value, sub, delta }: {
 
 /* ---------- komponenten ---------- */
 
-export default function LakeInsights({ level, precip, range, years = 4 }: LakeInsightsProps) {
+export default function LakeInsights({
+  level, precip, temperature = NO_POINTS, range, years = 4,
+}: LakeInsightsProps) {
   const card = "rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]";
 
   const ins = useMemo(() => {
@@ -140,11 +154,27 @@ export default function LakeInsights({ level, precip, range, years = 4 }: LakeIn
     }
     const avgPrevTotal = mean(prevTotals);
 
+    /* ----- temperatur (dygnsmedel) ----- */
+    const curT = inRange(temperature, from, to);
+    let tMax: ChartPoint | null = null;
+    let tMin: ChartPoint | null = null;
+    for (const p of curT) {
+      if (!tMax || p.y > tMax.y) tMax = p;
+      if (!tMin || p.y < tMin.y) tMin = p;
+    }
+    const tMean = mean(curT.map((p) => p.y));
+
+    // Samma period förra året (till sista dagen med temperatur)
+    const tEnd = curT.length ? new Date(curT[curT.length - 1].x) : to;
+    const lastYearT = inRange(temperature, shiftYears(from, 1), shiftYears(tEnd, 1));
+    const lastYearTMean = mean(lastYearT.map((p) => p.y));
+
     return {
       latest, max, min, lastYearSameDay, avgPrev, prevYears: prevMeans.length,
       curTotal, lastYearTotal, avgPrevTotal, prevTotalYears: prevTotals.length,
+      tMax, tMin, tMean, lastYearTMean,
     };
-  }, [level, precip, range, years]);
+  }, [level, precip, temperature, range, years]);
 
   const NO_DATA = "–";
   const m = (n: number) => `${fmtNum(n, 2)} m`;
@@ -153,7 +183,7 @@ export default function LakeInsights({ level, precip, range, years = 4 }: LakeIn
     <section className={`${card} p-5 sm:p-6`}>
       <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h3 className="flex items-center gap-3 text-xl font-semibold text-gray-900 dark:text-white/90">
-          <Lightbulb /> Jämförelse av vattennivå och nederbörd
+          <Lightbulb /> Jämförelse av vattennivå, nederbörd och temperatur
         </h3>
         <p className="text-sm text-gray-500 dark:text-gray-400">
           {fmtDate(range.from.getTime())} – {fmtDate(range.to.getTime())}
@@ -191,11 +221,12 @@ export default function LakeInsights({ level, precip, range, years = 4 }: LakeIn
           sub={ins.min ? fmtDate(ins.min.x) : undefined}
         />
       </div>
+      
 
       {/* ===== Nederbörd ===== */}
       <h4 className="mb-2 text-base font-semibold text-gray-900 dark:text-white/90 gap">Nederbörd</h4>
       
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="mb-5 grid gap-3 sm:grid-cols-3">
         
         <Stat
           label="Total nederbörd i perioden"
@@ -226,6 +257,36 @@ export default function LakeInsights({ level, precip, range, years = 4 }: LakeIn
           </p>
     
         
+      </div>
+
+      {/* ===== Temperatur ===== */}
+      <h4 className="mb-2 text-base font-semibold text-gray-900 dark:text-white/90">Temperatur</h4>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <Stat
+          label="Högsta dygnstemperatur"
+          value={ins.tMax ? `${fmtNum(ins.tMax.y, 1)} °C` : NO_DATA}
+          sub={ins.tMax ? fmtDate(ins.tMax.x) : "Ingen data för perioden"}
+        />
+        <Stat
+          label="Lägsta dygnstemperatur"
+          value={ins.tMin ? `${fmtNum(ins.tMin.y, 1)} °C` : NO_DATA}
+          sub={ins.tMin ? fmtDate(ins.tMin.x) : "Ingen data för perioden"}
+        />
+        <Stat
+          label="Medeltemperatur i perioden"
+          value={ins.tMean !== null ? `${fmtNum(ins.tMean, 1)} °C` : NO_DATA}
+          sub={ins.tMean === null ? "Ingen data för perioden" : "Medel av dygnsmedel"}
+        />
+        <Stat
+          label="Mot samma period förra året"
+          value={ins.lastYearTMean !== null ? `${fmtNum(ins.lastYearTMean, 1)} °C` : NO_DATA}
+          delta={
+            ins.tMean !== null && ins.lastYearTMean !== null
+              ? tempDelta(ins.tMean - ins.lastYearTMean)
+              : null
+          }
+          sub={ins.lastYearTMean === null ? "Ingen data förra året" : "Förra årets medeltemperatur"}
+        />
       </div>
     </section>
   );
