@@ -9,6 +9,8 @@ import {
 import { cn } from "../utils";
 import { navItems, type NavItem } from "./navItems";
 import { ThemeToggleButton } from "@/components/TailAdminComponents/common/ThemeToggleButton";
+import logoDark from "@/components/ui/sydvatten_svart_transparent.png";
+import logoLight from "@/components/ui/sydvatten_vit_transparent.png";
 
 const othersItems: NavItem[] = [
 ];
@@ -260,14 +262,14 @@ const AppSidebar: React.FC = () => {
             <>
               <img
                 className="dark:hidden"
-                src="src/components/ui/sydvatten_svart_transparent.png"
+                src={logoDark}
                 alt="Logo"
                 width={150}
                 height={40}
               />
               <img
                 className="hidden dark:block"
-                src="src/components/ui/sydvatten_vit_transparent.png"
+                src={logoLight}
                 alt="Logo"
                 width={150}
                 height={40}
