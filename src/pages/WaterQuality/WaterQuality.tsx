@@ -8,7 +8,6 @@ const WaterQuality = () => {
         title="Vattenkvalitet"
         desc="Nivåer av PFAS i Råvatten och Dricksvatten från Vombverket, Ringsjöverket, Bolmen"
       >
-        PFAS component
         <PfasOverview/>
       </ComponentCard>
     </div>
