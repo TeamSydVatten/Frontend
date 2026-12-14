@@ -1,6 +1,6 @@
 function Card({ children, className = "" }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={`rounded-xl border bg-card text-card-foreground ${className}`}>
+    <div className={`rounded-xl border border-border bg-card text-card-foreground ${className}`}>
       {children}
     </div>
   );
@@ -239,7 +239,7 @@ function ProgressBar({
 
 export default function PfasOverview() {
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 text-foreground">
 
       {/* Header */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -374,7 +374,7 @@ export default function PfasOverview() {
             {pfasData.map((item) => (
               <div
                 key={item.id}
-                className="space-y-2 border-b pb-4 last:border-0 last:pb-0"
+                className="space-y-2 border-b border-border pb-4 last:border-0 last:pb-0"
               >
                 <div className="flex flex-col gap-1 sm:flex-row sm:justify-between">
                   <div>
@@ -445,7 +445,7 @@ export default function PfasOverview() {
             <table className="w-full text-sm">
 
               <thead>
-                <tr className="border-b text-left text-muted-foreground">
+                <tr className="border-b border-border text-start text-muted-foreground">
                   <th className="pb-3 pr-4 font-medium">Vattenverk</th>
                   <th className="pb-3 pr-4 font-medium">Vattentyp</th>
                   <th className="pb-3 pr-4 font-medium">Datum</th>
@@ -459,7 +459,7 @@ export default function PfasOverview() {
                 {pfasData.map((item) => (
                   <tr
                     key={item.id}
-                    className="border-b last:border-0 hover:bg-muted/40"
+                    className="border-b border-border last:border-0 hover:bg-muted/40"
                   >
                     <td className="py-3 pr-4 font-medium">
                       {item.waterworks}

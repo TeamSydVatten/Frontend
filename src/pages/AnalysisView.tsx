@@ -1,5 +1,6 @@
 import PageMeta from '@/components/TailAdminComponents/common/PageMeta'
 import { useState } from 'react'
+import exampleImage from './klippi.png'
 import ComponentCard from '@/components/TailAdminComponents/common/ComponentCard'
 import DescriptionOfData from '@/components/sydvatten/DescriptionOfData'
 import KpiSelector from '@/components/sydvatten/analysis/KpiSelector'
@@ -33,7 +34,7 @@ const Analysvy = () => {
        
        <ComponentCard title="Exempelbild">
         <img
-      className=" h-1201px w-902px object-cover object-center" src="src/pages/klippi.png" alt="cool pix"/>
+      className=" h-1201px w-902px object-cover object-center" src={exampleImage} alt="cool pix"/>
        </ComponentCard>
  
     </div>

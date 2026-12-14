@@ -232,7 +232,6 @@ export default function WaterReductionGoal({
   }, [model, annualReduction]);
 
   const lastRow = model?.rows[model.rows.length - 1];
-  const trendPctPerYear = model && model.base.lpcd ? (model.slope / model.base.lpcd) * 100 : null;
 
   return (
     <ComponentCard

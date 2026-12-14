@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 
 /**
  * Tests for the date range picker (issue #22) on Energiöversikt (/elOverview)
- * and the flow chart on the municipality pages (/kommun/malmo).
+ * and the flow chart on the municipality page (/specificMunicipality).
  *
  * The tests run against the real backend (started by playwright.config.ts)
  * and read whatever data the local database has, so they check behaviour
@@ -24,6 +24,13 @@ const pickerButton = (page: Page) =>
 async function openPicker(page: Page) {
   await pickerButton(page).click();
   await expect(page.getByRole('dialog')).toBeVisible();
+}
+
+/** Opens the municipality page and picks Malmö in the dropdown */
+async function openMalmo(page: Page) {
+  await page.goto('/specificMunicipality');
+  await page.locator(MAIN).getByRole('combobox').selectOption('Malmö');
+  await expect(page.locator(MAIN)).toContainText('Malmö · nettoflöde per dygn');
 }
 
 /**
@@ -103,34 +110,42 @@ test('Egen period kan väljas med två klick', async ({ page }) => {
 
 /**
  * Test 5: Energiöversikt only fetches the chosen period.
- * Records the API calls and checks that /power/period is used and
- * /power/data (all ~350 000 rows) is not.
- * Pass: the page asks the backend for the chosen period only.
- * Fail: someone switched back to /power/data, which makes the page hang
- * with the five years of data.
+ * Records the power calls and checks that they ask for daily sums, and that no
+ * call covers more than 31 days. The page searches for the latest data 30 days
+ * at a time, and then fetches the period and the one before it (14 days).
+ * Pass: the page asks the backend for short periods only.
+ * Fail: the page fetches hourly values or all years at once, which makes it
+ * slow with the five years of data.
  */
 test('Energiöversikt hämtar bara vald period, inte all eldata', async ({ page }) => {
-  const calls: string[] = [];
+  const calls: URL[] = [];
   page.on('request', (req) => {
-    if (req.url().includes(':8000/')) calls.push(new URL(req.url()).pathname);
+    const url = new URL(req.url());
+    if (url.port === '8000' && url.pathname.startsWith('/power/')) calls.push(url);
   });
 
   await page.goto('/elOverview');
   await expect(page.locator(MAIN)).toContainText('7 dagar i vald period');
   await expect(page.locator(MAIN)).toContainText(/kWh/);
 
-  expect(calls).toContain('/power/period');
-  expect(calls).not.toContain('/power/data');
+  expect(calls.length).toBeGreaterThan(0);
+  for (const url of calls) {
+    expect(url.pathname).toMatch(/\/period\/daily\/sum$/);
+
+    const from = Date.parse(url.searchParams.get('from_date') ?? '');
+    const to = Date.parse(url.searchParams.get('to_date') ?? '');
+    expect((to - from) / 86_400_000).toBeLessThanOrEqual(31);
+  }
 });
 
 /**
  * Test 6: The Malmö page shows the flow chart with values.
  * Checks the heading, the average flow and the total volume.
- * Pass: daily flow reaches the page from /flow/period/municipality/.../daily.
+ * Pass: daily flow reaches the page from /flow/municipality/.../period/daily/avg.
  * Fail: the endpoint name changed in the backend, or the chart is missing.
  */
 test('Malmö visar vattenflöde över tid med medelflöde och volym', async ({ page }) => {
-  await page.goto('/kommun/malmo');
+  await openMalmo(page);
 
   await expect(page.getByRole('heading', { name: 'Vattenflöde över tid' })).toBeVisible();
   await expect(page.locator(MAIN)).toContainText(/Medelflöde i perioden\s*[\d\s]+,\d L\/s/);
@@ -145,7 +160,7 @@ test('Malmö visar vattenflöde över tid med medelflöde och volym', async ({ p
  * Fail: the preset does nothing, or only part of the history was fetched.
  */
 test('Snabbvalet 5 år visar längre historik i Malmö', async ({ page }) => {
-  await page.goto('/kommun/malmo');
+  await openMalmo(page);
 
   const volume = page.locator(MAIN).getByText(/[\d\s]+ m³/).first();
   await expect(volume).toBeVisible();

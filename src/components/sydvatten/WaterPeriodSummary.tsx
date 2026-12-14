@@ -1,4 +1,4 @@
-import { ArrowDownIcon, ArrowRightIcon, ArrowUpIcon, BoxIconLine, MdOutlineWater } from "@/icons";
+import { ArrowDownIcon, ArrowRightIcon, ArrowUpIcon } from "@/icons";
 
 type WaterPeriodSummaryProps = {
   period: string;

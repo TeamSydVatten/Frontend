@@ -3,7 +3,6 @@ import type { ApexOptions } from "apexcharts";
 import Chart from "react-apexcharts";
 import { useTranslation } from "react-i18next";
 import fetchAPI from "@/APIservices/APIClient";
-import type { DailyFlowRow } from "@/types/APItypes";
 import { isoDate } from "@/hooks/useLatestPowerDate";
 import DateRangePicker, { type DateRangeValue } from "./DateRangePicker";
 import DescriptionModalButton from "../descriptionModal/DescriptionModalButton";

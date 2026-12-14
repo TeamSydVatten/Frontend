@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { ArrowUpIcon, ArrowDownIcon } from "@/icons";
 import Badge from "../ui/badge/Badge";
 import { MdArrowDownward, MdArrowUpward } from "react-icons/md";
 

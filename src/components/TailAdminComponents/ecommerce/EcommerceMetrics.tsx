@@ -1,11 +1,8 @@
-import { ArrowDownIcon, ArrowUpIcon, BoxIconLine, MdOutlineWater } from "@/icons";
-import { useTranslation } from "react-i18next";
+import { ArrowDownIcon, ArrowUpIcon, MdOutlineWater } from "@/icons";
 import { IoWater } from "react-icons/io5";
 import Badge from "../../ui/badge/Badge";
 
 export default function EcommerceMetrics() {
-  const { t } = useTranslation("common", { keyPrefix: "ecommerce.metrics" });
-
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-6">
       {/* <!-- Metric Item Start --> */}
