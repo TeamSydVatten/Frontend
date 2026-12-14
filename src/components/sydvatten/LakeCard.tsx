@@ -32,13 +32,6 @@ const STATIONS: Partial<Record<string, { id: string; name: string }>> = {
   bolmen: TEMPERATURE_STATIONS.bolmen,
 };
 
-// Använd denna istället för TEMP_RANGE när du vill visa de senaste n dagarna. Exempel: lastDays(30) = senaste 30 dagarna.
-const lastDays = (n: number): DateRangeValue => {
-  const to = new Date();
-  const from = new Date(to.getFullYear(), to.getMonth(), to.getDate() - n);
-  return { from, to };
-};
-
 /* ---------- hjälpfunktioner ---------- */
 
 // "2026-09-29" och "2026-09-29T00:00:00+02:00" -> samma x (lokal midnatt)
@@ -88,7 +81,7 @@ const buildSeries = (
 
 /* ---------- komponenten ---------- */
 
-export default function LakeCard({ lake, title, color, defaultRange , target}: Props) {
+export default function LakeCard({ lake, title, color}: Props) {
   const [level, setLevel] = useState<ChartPoint[]>([]);
   const [precip, setPrecip] = useState<ChartPoint[]>([]);
   const [temperature, setTemperature] = useState<ChartPoint[]>([]);

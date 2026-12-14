@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { IoArrowForward, IoBarChart, IoBusiness, IoFlash, IoLeaf, IoMap, IoWater } from "react-icons/io5";
+import { IoBarChart, IoBusiness, IoFlash, IoLeaf, IoMap, IoWater } from "react-icons/io5";
 
 /**
  * Alla sidor i menyn. Används av både sidomenyn (AppSidebar) och startsidans snabblänkar (Home),

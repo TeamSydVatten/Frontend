@@ -1,18 +1,7 @@
 import { MdElectricBolt } from "react-icons/md";
-import fetchAPI from "@/APIservices/APIClient";
 import MetricCard from "../MetricCard";
 import { useEffect, useState } from "react";
 import { usePowerData } from "@/hooks/usePowerData";
-
-interface PowerRow {
-  location: string;
-  timestamp: string;
-  usage: number;
-}
-
-interface PowerResponse {
-  data: PowerRow[];
-}
 
 const powerLocations: Record<string, string> = {
   vomb: "Vombverket",

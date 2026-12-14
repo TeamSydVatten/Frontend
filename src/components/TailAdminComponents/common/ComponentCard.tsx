@@ -1,10 +1,8 @@
-import type { IconBaseProps } from "react-icons/lib";
 
 interface ComponentCardProps {
   title: string;
   icon?: React.ElementType;
   children: React.ReactNode;
-  icon?: React.ElementType;
   className?: string;
   desc?: string;
   variant?: "default" | "nature";
@@ -14,7 +12,6 @@ const ComponentCard: React.FC<ComponentCardProps> = ({
   title,
   icon: Icon,
   children,
-  icon,
   className = "",
   desc = "",
   variant = "default",

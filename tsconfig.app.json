@@ -31,5 +31,12 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true
   },
-  "include": ["src", "**/*.ts"]
+  "include": ["src", "**/*.ts"],
+  "exclude": [
+    "node_modules",
+    "src/components/sydvatten/Unused",
+    "src/context/FlowDataContext.tsx",
+    "src/components/form/form-elements/InputGroup.tsx",
+    "src/components/TailAdminComponents/ecommerce/DemographicCard.tsx"
+  ]
 }
