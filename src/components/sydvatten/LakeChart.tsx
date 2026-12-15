@@ -64,7 +64,7 @@ function Switch({ checked, onChange, label }: {
       </span>
       {label}
     </button>
-  );
+  );  
 }
 
 /* ---------- själva diagrammet (internt) ---------- */

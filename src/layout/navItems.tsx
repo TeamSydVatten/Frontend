@@ -35,10 +35,7 @@ export const navItems: NavItem[] = [
     icon: <IoWater/>,
     name: "Vatten",
     key: "lakes",
-    subItems: [
-      { name: "Lake Metrics", key: "lakes", path: "/LakeMetrics" },
-      { name: "Flöde", key: "flowoverview", path: "/flowoverview"},
-      ],
+    path: "/LakeMetrics",
   },
    
   {

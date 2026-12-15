@@ -32,7 +32,7 @@ const LOCATIONS: LocationData[] = [
     name: "Mätstation 1",
     description: "Exempel på mätstation i Skåne.",
     status: "Normal",
-    waterFlow: 122.15,
+    waterFlow: 1.15,
     date: new Date("2026-12-15"),
     coordinates: [55.67054498710323, 13.617284058098692 ],
   },
@@ -41,7 +41,7 @@ const LOCATIONS: LocationData[] = [
     name: "Mätstation 2",
     description: "Exempel på mätstation i Skåne.",
     status: "Normal",
-    waterFlow: 212.44,
+    waterFlow: 2.44,
     date: new Date("2026-12-15"),
     coordinates: [55.698541689258185, 13.553830616470337],
   },
@@ -50,7 +50,7 @@ const LOCATIONS: LocationData[] = [
     name: "Mätstation 3",
     description: "Exempel på mätstation i Skåne.",
     status: "Normal",
-    waterFlow: 72.13,
+    waterFlow: 0.73,
     date: new Date("2026-12-15"),
     coordinates: [55.70025985245926, 13.534940494140942],
   },
@@ -115,7 +115,7 @@ const VombMap = () => {
                 </span>
 
                 <span className="text-lg font-semibold text-green-700 dark:text-green-400">
-                    {location.waterFlow.toLocaleString("sv-SE")} l/s
+                    {location.waterFlow.toLocaleString("sv-SE")} m³/s
                 </span>
                 </div>
                 
@@ -197,7 +197,7 @@ const VombMap = () => {
                   </p>
 
                   <p className="mt-1 text-xl font-semibold text-gray-900 dark:text-white">
-                    {selectedLocation.waterFlow.toFixed(2)} liter/sekund
+                    {selectedLocation.waterFlow.toFixed(2)} m³/s
                   </p>
                 </div>
 
@@ -237,7 +237,9 @@ const VombMap = () => {
           )}
 
         </div>
-
+              <p className="font-medium text-gray-700 dark:text-gray-300">
+                Här kan totalt utflöde visas
+              </p>
       </div>
 
     </div>

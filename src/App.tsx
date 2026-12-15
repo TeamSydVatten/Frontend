@@ -18,7 +18,6 @@ import ElOverview from "./pages/Electricity/ElectricityOverview";
 import { AllaMatare } from "./pages/Electricity/EveryMeter";
 import Analysvy from "./pages/AnalysisView";
 import VerkOverview from "./pages/Production/VerkOverview";
-import FlowOverview from "./pages/FlowOverView";
 import Production from "./pages/Production/ProductionDelivery";
 import SpecificMunicipalityView from "./pages/WaterUsage/SpecificMunicipalityView";
 import SustainabilityPage from "./pages/Sustainability/SustainabilityPage";
@@ -43,7 +42,6 @@ export default function App() {
             <Route path="/kommuner" element={<Kommuner/>} />
             <Route path="/analysvy" element={<Analysvy/>}/>
             <Route path="/verkoverview" element={<VerkOverview/>}/>
-            <Route path="/flowoverview" element={<FlowOverview/>}/>
             <Route path="/production" element={<Production/>}/>
             <Route path="/specificMunicipality" element={<SpecificMunicipalityView/>}/>
             <Route path="/waterquality" element={<WaterQuality/>}/>
