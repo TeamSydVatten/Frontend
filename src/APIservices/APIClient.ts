@@ -15,7 +15,8 @@ export interface ApiResponse<T> {
   data: T[];
   error?: string;
 }
-
+export interface DailyPowerSumRow { date: string;sum_usage: number;}
+export interface DailyProductionSumRow {date: string; water_flow: number;}
 export interface LakeLevelRow { meter_id: string; date: string; water_level: number; is_normal: boolean }
 export interface PrecipitationRow { timestamp: string; precipitation: number; is_predicted: boolean }
 export interface FlowRow { meter_id?: string; municipality?: string; timestamp?: string; date?: string; flow: number }
@@ -28,6 +29,17 @@ export interface FlowAvgRow {
   avg_pos: number;
   avg_neg: number;
   avg_sum: number; // netto = avg_pos - avg_neg
+}
+
+export interface DailyPowerSumRow {
+  date: string;
+  sum_usage: number;
+}
+
+export interface EnergyRow {
+  plant: string;
+  date: string;
+  energy: number;
 }
 export interface FlowTotals { municipality: string; year?: number; total_pos: number; total_neg: number; total_sum: number }
 export interface YearlyFlowTotals extends FlowTotals { year: number }
@@ -211,9 +223,9 @@ export class ApiClient {
   }
 
   getProductionDailySum(plant: string, fromDate: string, toDate: string) {
-    return this.request<ProductionRow>(
-      `/production/plant/${ApiClient.enc(plant)}/period/daily/sum${ApiClient.dates(fromDate, toDate)}`,
-    );
+  return this.request<DailyProductionSumRow>(
+    `/production/plant/${ApiClient.enc(plant)}/period/daily/sum${ApiClient.dates(fromDate, toDate)}`
+  );
   }
 
   /* ---------- Precipitation ---------- */
@@ -250,9 +262,9 @@ export class ApiClient {
   }
 
   getPowerDailySum(location: string, fromDate: string, toDate: string) {
-    return this.request<PowerRow>(
-      `/power/location/${ApiClient.enc(location)}/period/daily/sum${ApiClient.dates(fromDate, toDate)}`,
-    );
+  return this.request<DailyPowerSumRow>(
+    `/power/location/${ApiClient.enc(location)}/period/daily/sum${ApiClient.dates(fromDate, toDate)}`
+  );
   }
 
   /** YYYY-MM */

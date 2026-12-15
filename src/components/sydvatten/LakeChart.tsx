@@ -305,10 +305,7 @@ export default function LakeChart({
           </div>
           <div className="mt-3 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between"> 
             <div>
-            <p className="mt-3 text-xs text-red-500 dark:text-red-500">
-              * Meter över havet är ett dåligt riktmärke för Sydvatten (borde relatera till en fast nivå baserat på vattennivåmärke). <br/>
-             * Nederbörd innehåller endast data från 2026-08-19 till 2026-12-06.
-            </p>
+            
             </div>
             <DescriptionModalButton data={lakeDataDescription}/>
             

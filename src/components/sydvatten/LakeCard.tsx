@@ -16,6 +16,7 @@ type Props = {
   color: string;  // sjöns färg, t.ex. LAKE_COLORS.vomb
   defaultRange?: DateRangeValue;
   target? : number; //värde att sätta som målvärde i grafen
+  compact?: boolean; // om kortet ska vara kompakt (utan insikter)
 };
 
 // TILLFÄLLIGT: period där det finns data för alla tre serierna
@@ -81,7 +82,7 @@ const buildSeries = (
 
 /* ---------- komponenten ---------- */
 
-export default function LakeCard({ lake, title, color}: Props) {
+export default function LakeCard({ lake, title, color, compact}: Props) {
   const [level, setLevel] = useState<ChartPoint[]>([]);
   const [precip, setPrecip] = useState<ChartPoint[]>([]);
   const [temperature, setTemperature] = useState<ChartPoint[]>([]);
@@ -172,13 +173,14 @@ export default function LakeCard({ lake, title, color}: Props) {
       history={history}
     />
 
-    <LakeInsights
+    {!compact && (
+      <LakeInsights
         level={level}
         precip={precip}
         range={range}
         temperature={temperature}
         years={HISTORY_YEARS - 1}
       />
-  
+    )}
   </>);
 }
