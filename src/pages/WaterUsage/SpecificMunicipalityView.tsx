@@ -4,7 +4,6 @@ import PageBreadcrumb from '@/components/TailAdminComponents/common/PageBreadCru
 import { useState } from "react"
 import { municipalityById } from '@/data/municipalities'
 import PopulationTrendChart from '@/components/sydvatten/PopulationTrendChart'
-import FlowPeriodChart from '@/components/sydvatten/FlowPeriodChart'
 import FlowPerInhabitantChart from '@/components/sydvatten/FlowPerInhabitantChart'
 
 const municipalities = Object.values(municipalityById)
@@ -50,7 +49,6 @@ const SpecificMunicipalityView = () => {
         </div>
 
         <PopulationTrendChart municipality={selectedMunicipality} />
-        <FlowPeriodChart municipality={selectedMunicipality} />
         <FlowPerInhabitantChart municipality={selectedMunicipality} />
       </ComponentCard>
       

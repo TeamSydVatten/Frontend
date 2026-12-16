@@ -169,12 +169,16 @@ export function totalPopulationFor(
 
 // ---------- Per inhabitant (L per inhabitant and day) ----------
 
+// Hur stor del av vattnet som går till hushåll. Vi har inte siffror per
+// kommun, så 70 % används överallt, samma som 2 %-målet.
+export const HOUSEHOLD_SHARE = 0.7;
+
 export function productionPerInhabitant(
   m3: number,
   days: number,
   population: number,
 ): number | null {
-  return population > 0 ? (m3 * 1000) / days / population : null;
+  return population > 0 ? (m3 * 1000 * HOUSEHOLD_SHARE) / days / population : null;
 }
 
 export function monthlyProductionPerInhabitant(
@@ -214,7 +218,9 @@ export function deliveryPerInhabitant(
   population: PopulationRow[],
 ): number | null {
   const found = populationFor(population, row.municipality, row.year);
-  return found ? row.total_sum / daysInYear(row.year) / found.population : null;
+  return found
+    ? (row.total_sum * HOUSEHOLD_SHARE) / daysInYear(row.year) / found.population
+    : null;
 }
 
 // ---------- Trend and forecast ----------

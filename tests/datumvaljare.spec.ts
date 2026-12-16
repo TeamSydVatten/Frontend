@@ -1,8 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 
 /**
- * Tests for the date range picker (issue #22) on Energiöversikt (/elOverview)
- * and the flow chart on the municipality page (/specificMunicipality).
+ * Tests for the date range picker (issue #22) on Energiöversikt (/elOverview).
  *
  * The tests run against the real backend (started by playwright.config.ts)
  * and read whatever data the local database has, so they check behaviour
@@ -24,13 +23,6 @@ const pickerButton = (page: Page) =>
 async function openPicker(page: Page) {
   await pickerButton(page).click();
   await expect(page.getByRole('dialog')).toBeVisible();
-}
-
-/** Opens the municipality page and picks Malmö in the dropdown */
-async function openMalmo(page: Page) {
-  await page.goto('/specificMunicipality');
-  await page.locator(MAIN).getByRole('combobox').selectOption('Malmö');
-  await expect(page.locator(MAIN)).toContainText('Malmö · nettoflöde per dygn');
 }
 
 /**
@@ -136,44 +128,4 @@ test('Energiöversikt hämtar bara vald period, inte all eldata', async ({ page 
     const to = Date.parse(url.searchParams.get('to_date') ?? '');
     expect((to - from) / 86_400_000).toBeLessThanOrEqual(31);
   }
-});
-
-/**
- * Test 6: The Malmö page shows the flow chart with values.
- * Checks the heading, the average flow and the total volume.
- * Pass: daily flow reaches the page from /flow/municipality/.../period/daily/avg.
- * Fail: the endpoint name changed in the backend, or the chart is missing.
- */
-test('Malmö visar vattenflöde över tid med medelflöde och volym', async ({ page }) => {
-  await openMalmo(page);
-
-  await expect(page.getByRole('heading', { name: 'Vattenflöde över tid' })).toBeVisible();
-  await expect(page.locator(MAIN)).toContainText(/Medelflöde i perioden\s*[\d\s]+,\d L\/s/);
-  await expect(page.locator(MAIN)).toContainText(/Total volym i perioden\s*[\d\s]+ m³/);
-});
-
-/**
- * Test 7: The 5-year preset gives a much longer period on the Malmö page.
- * Reads the total volume, picks "5 år" and checks that the volume grows and
- * that the start year in the picker moves back.
- * Pass: the chart filters the five years of daily data by the chosen range.
- * Fail: the preset does nothing, or only part of the history was fetched.
- */
-test('Snabbvalet 5 år visar längre historik i Malmö', async ({ page }) => {
-  await openMalmo(page);
-
-  const volume = page.locator(MAIN).getByText(/[\d\s]+ m³/).first();
-  await expect(volume).toBeVisible();
-  const before = Number((await volume.innerText()).replace(/\D/g, ''));
-  const startBefore = Number((await pickerButton(page).innerText()).match(/\d{4}/)?.[0]);
-
-  await openPicker(page);
-  await page.getByRole('dialog').getByRole('button', { name: '5 år' }).click();
-  await expect(page.getByRole('dialog')).toBeHidden();
-
-  await expect
-    .poll(async () => Number((await volume.innerText()).replace(/\D/g, '')))
-    .toBeGreaterThan(before * 10);
-  const startAfter = Number((await pickerButton(page).innerText()).match(/\d{4}/)?.[0]);
-  expect(startAfter).toBeLessThan(startBefore);
 });
