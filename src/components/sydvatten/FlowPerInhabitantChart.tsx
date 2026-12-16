@@ -251,11 +251,11 @@ export default function FlowPerInhabitantChart({ municipality }: FlowPerInhabita
         <Chart options={options} series={series} type="line" height={300} />
       )}
 
-      <p className="mt-2 text-theme-xs text-gray-500 dark:text-gray-400">
+      <p className="mt-3 text-xs text-red-500 dark:text-red-500">
         {t("municipality.perInhabitant.householdNote", { percent: Math.round(HOUSEHOLD_SHARE * 100) })}
       </p>
       {estimated.length > 0 && (
-        <p className="text-theme-xs text-gray-500 dark:text-gray-400">
+        <p className="mt-3 text-xs text-red-500 dark:text-red-500">
           {t("municipality.perInhabitant.estimated", {
             years: estimated.map((row) => row.year).join(", "),
             populationYear: estimated[0].populationYear,

@@ -13,13 +13,12 @@ import Vomb from "./pages/LakeLevels/Vomb";
 import Ringsjon from "./pages/LakeLevels/Ringsjon";
 import Vombverket from "./pages/Production/Vombverket";
 import Ringsjoverket from "./pages/Production/Ringsjoverket";
-import Kommuner from "./pages/WaterUsage/WaterUsage";
 import ElOverview from "./pages/Electricity/ElectricityOverview";
 import { AllaMatare } from "./pages/Electricity/EveryMeter";
 import Analysvy from "./pages/AnalysisView";
 import VerkOverview from "./pages/Production/VerkOverview";
 import Production from "./pages/Production/ProductionDelivery";
-import SpecificMunicipalityView from "./pages/WaterUsage/SpecificMunicipalityView";
+import WaterUsagePage from "./pages/WaterUsage/WaterUsagePage";
 import SustainabilityPage from "./pages/Sustainability/SustainabilityPage";
 import LakeMetrics from "./pages/LakeLevels/LakeMetrics";
 import WaterQuality from "./pages/WaterQuality/WaterQuality";
@@ -39,11 +38,10 @@ export default function App() {
             <Route path="/ringsjon" element={<Ringsjon/>} />
             <Route path="/vombverket" element={<Vombverket/>} />
             <Route path="/ringsjoverket" element={<Ringsjoverket/>} />
-            <Route path="/kommuner" element={<Kommuner/>} />
             <Route path="/analysvy" element={<Analysvy/>}/>
             <Route path="/verkoverview" element={<VerkOverview/>}/>
             <Route path="/production" element={<Production/>}/>
-            <Route path="/specificMunicipality" element={<SpecificMunicipalityView/>}/>
+            <Route path="/waterUsagePage" element={<WaterUsagePage/>}/>
             <Route path="/waterquality" element={<WaterQuality/>}/>
             <Route path="/LakeMetrics" element={<LakeMetrics/>}/>
             <Route path="/sustainabilityPage" element={<SustainabilityPage/>}/>

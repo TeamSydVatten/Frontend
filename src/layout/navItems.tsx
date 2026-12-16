@@ -51,10 +51,7 @@ export const navItems: NavItem[] = [
     icon: <IoMap/>,
     name: "Kommuner",
     key: "waterconsumption",
-    subItems: [
-      { name: "Kartöversikt", key: "waterconsumption", path: "/kommuner" },
-      { name: "Specifik Kommun", key: "specificMunicipality", path: "/specificMunicipality" }
-    ],
+    path: "/WaterUsagePage",
   },
 
   {

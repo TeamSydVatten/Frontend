@@ -5,36 +5,32 @@ import { useState } from "react"
 import { municipalityById } from '@/data/municipalities'
 import PopulationTrendChart from '@/components/sydvatten/PopulationTrendChart'
 import FlowPerInhabitantChart from '@/components/sydvatten/FlowPerInhabitantChart'
+import MunicipalityWaterUsageTable from '@/components/sydvatten/municipalities/MunicipalityUsageTable'
 
 const municipalities = Object.values(municipalityById)
   .sort((a, b) => a.name.localeCompare(b.name, "sv"))
 
-const SpecificMunicipalityView = () => {
+const WaterUsagePage= () => {
   const [selectedMunicipality, setSelectedMunicipality] = useState(
     municipalities[0]?.name ?? ""
   )
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-1 md:gap-6">
-      <PageBreadcrumb pageTitle='Kommunspecifik data'/>
-      <ComponentCard title="Kommunvy - förklaring" >
-       <DescriptionOfData description='Varje kommun ska visa olika saker:'/>
-            <a href="https://github.com/TeamSydVatten/Frontend/issues/19"
-              target="_blank"
-            rel="noopener noreferrer">
-            Issue - Befolkningsmängdskomponent
-            </a>
-            <br/>
-            <a href="https://github.com/TeamSydVatten/Frontend/issues/20"
-              target="_blank"
-            rel="noopener noreferrer">
-             Issue - Snittförbrukningcomponent
-            </a>
-       </ComponentCard>
+      <PageBreadcrumb pageTitle='Kommunsida för vattenanvändning'/>
+      <MunicipalityWaterUsageTable/>
 
-      <ComponentCard title="Databeskrivning">
-        <DescriptionOfData description='Välj vilken kommun du vill se data för'></DescriptionOfData>
-        <div className="mt-3">
+      <ComponentCard title="Befolkning och Vattenanvändning">
+        <DescriptionOfData description='Innehåller data för hur de olika kommunernas invånarantal och vattenanvändning har ändrats över tid.'></DescriptionOfData>
+        <div className="mt-3 gap-3">
+
+            <label
+              htmlFor="municipality-select"
+              className="text-sm font-medium text-gray-700 dark:text-gray-300"
+            >
+              Välj kommun:
+            </label>
+
             <select
             value={selectedMunicipality}
             onChange={(e) => setSelectedMunicipality(e.target.value)}
@@ -48,8 +44,10 @@ const SpecificMunicipalityView = () => {
             </select>
         </div>
 
-        <PopulationTrendChart municipality={selectedMunicipality} />
-        <FlowPerInhabitantChart municipality={selectedMunicipality} />
+        <div className="space-y-6">
+          <PopulationTrendChart municipality={selectedMunicipality} />
+          <FlowPerInhabitantChart municipality={selectedMunicipality} />
+        </div>
       </ComponentCard>
       
       
@@ -58,4 +56,4 @@ const SpecificMunicipalityView = () => {
   )
 }
 
-export default SpecificMunicipalityView
+export default WaterUsagePage
