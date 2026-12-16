@@ -954,6 +954,24 @@
       "error": "Kunde inte hämta befolkningsdata",
       "source": "Källa: SCB, folkmängd 31 december respektive år."
     },
+    "perInhabitant": {
+      "title": "Vatten per invånare",
+      "subtitle": "{municipality} · liter per invånare och dygn, {from}–{to}",
+      "unit": "L/inv/dygn",
+      "liters": "liter",
+      "perDay": "per invånare och dygn",
+      "actual": "Faktisk",
+      "trend": "Trendlinje",
+      "forecast": "Prognos",
+      "latest": "Senaste hela året ({year})",
+      "changeSince": "Förändring sedan {year}",
+      "forecastFor": "Prognos {year}",
+      "forecastNote": "Enkel prognos, snitt {percent} % per år",
+      "estimated": "{years} räknas med befolkningen från {populationYear}, nyare siffror finns inte än.",
+      "tooFewYears": "Minst två hela år behövs för en trend.",
+      "loading": "Hämtar data...",
+      "error": "Kunde inte hämta data"
+    },
     "flow": {
       "title": "Vattenflöde över tid",
       "subtitle": "{municipality} · nettoflöde per dygn (PLUS − MINUS)",

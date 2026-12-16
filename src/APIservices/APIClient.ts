@@ -43,6 +43,8 @@ export interface EnergyRow {
 }
 export interface FlowTotals { municipality: string; year?: number; total_pos: number; total_neg: number; total_sum: number }
 export interface YearlyFlowTotals extends FlowTotals { year: number }
+// Summa per månad och kommun, liter. Heter avg_* i svaret men är summor
+export interface MonthlyFlowSumRow { month: string; avg_pos: number; avg_neg: number; avg_sum: number }
 // Medelflöde per verk och dag, L/s
 export interface DailyProductionRow { plant: string; date: string; water_flow: number }
 // Levererat vatten per kommun och år, i LITER (använd getYearlySumLiters)
@@ -173,8 +175,9 @@ export class ApiClient {
 
   /** Summa per månad för kommun, liter (YYYY-MM) */
   getMunicipalityMonthlySum(municipality: string, fromMonth: string, toMonth: string) {
-    return this.request<FlowTotals>(
-      `/flow/municipality/${ApiClient.enc(municipality)}/period/monthly/sum${ApiClient.dates(fromMonth, toMonth)}`,
+    const query = new URLSearchParams({ from_month: fromMonth, to_month: toMonth });
+    return this.request<MonthlyFlowSumRow>(
+      `/flow/municipality/${ApiClient.enc(municipality)}/period/monthly/sum?${query}`,
     );
   }
 
