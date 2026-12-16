@@ -38,6 +38,9 @@ const dayX = (s: string) => {
   return new Date(y, m - 1, d).getTime();
 };
 
+const kwhToGWh = (kwh: number) => kwh / 1_000_000;
+
+
 const startOfDay = (d: Date) =>
   new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 
@@ -275,7 +278,7 @@ function PlantComparison({
           </p>
 
           <p className="mt-1 text-sm font-medium text-gray-900 dark:text-white">
-            {formatNumber(current.energy, 0)} kWh
+            {formatNumber(kwhToGWh(current.energy), 2)} GWh
           </p>
         </div>
 
@@ -456,8 +459,8 @@ export default function EnergyEfficiency() {
 
         <Metric
           title="Energiförbrukning"
-          value={formatNumber(totalEnergy, 0)}
-          unit="kWh"
+          value={formatNumber(kwhToGWh(totalEnergy), 2)}
+          unit="GWh"
           description="Total förbrukning från båda vattenverken"
         />
 
