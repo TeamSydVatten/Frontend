@@ -16,9 +16,9 @@ export const description = "A donut chart with centered total and a legend on th
 
 
 const chartData = [
-  { key: "levererat", value: 124092, fill: "var(--color-levererat)" },
-  { key: "egen", value: 42901, fill: "var(--color-egen)" },
-  { key: "forlust", value: 12032, fill: "var(--color-forlust)" },
+  { key: "levererat", value: 145692, fill: "var(--color-levererat)" },
+  { key: "egen", value: 32901, fill: "var(--color-egen)" },
+  { key: "forlust", value: 33032, fill: "var(--color-forlust)" },
 ]
 
 const chartConfig = {

@@ -21,6 +21,7 @@ import PageBreadcrumb from "@/components/TailAdminComponents/common/PageBreadCru
 import DescriptionModalButton from "@/components/descriptionModal/DescriptionModalButton";
 import { compareProductionPerYearDescription, productionDescription } from "@/data/descriptionData";
 import { ChartPieDonutText } from "@/components/sydvatten/ExampleBarChart";
+import EnergyEfficiency from "@/components/sydvatten/EnergyEffieciency";
 
 // Fetch everything from this date. The API only returns days that have data.
 const FROM_DATE = "2000-01-01";
@@ -92,6 +93,19 @@ export default function ProductionDelivery() {
         <DescriptionModalButton data={productionDescription}/>
       </ComponentCard>
 
+
+      <ComponentCard
+        title="Elförbrukning verk"
+        desc="Jämför elförbrukning mellan verken."
+      > fint diagram som gör detta
+      </ComponentCard>
+
+      <ComponentCard title="Energianvändning per producerad m³ vatten">
+       <EnergyEfficiency></EnergyEfficiency>
+      </ComponentCard>
+
+      
+
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         <div className="min-w-0">
 
@@ -130,9 +144,9 @@ export default function ProductionDelivery() {
         <DescriptionModalButton data={compareProductionPerYearDescription}/>
       </ComponentCard>
       <div className="grid grid-cols-2 gap-6">
-        <ChartPieDonutText/>
+        
       </div>
-   
+   <ChartPieDonutText/>
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         <div className="min-w-0 xl:col-span-5">
           <ComponentCard
@@ -167,8 +181,12 @@ export default function ProductionDelivery() {
             />
             
           </ComponentCard>
+
         </div>
       </div>
+      <ComponentCard title="Kemikalieförbrukning per producerad kubik vatten" desc=" Visa kostnader och kemikalieförbrukning per producerad vattenmängd där tillförlitliga data finns.">
+          fint stapeldiagram med mockdata
+        </ComponentCard>
     </div>
   );
 }
