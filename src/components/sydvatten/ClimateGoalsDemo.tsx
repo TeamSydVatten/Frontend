@@ -1,6 +1,5 @@
-import DemoBadge from "@/components/sydvatten/DemoBadge";
 
-// DEMODATA: byt ut mot Sydvattens faktiska mål och riktig data
+// DEMODATA
 const GOALS = [
   { title: "Minska elförbrukning per m³", current: 0.42, target: 0.38, unit: "kWh/m³" },
   { title: "Andel förnybar el", current: 85, target: 100, unit: "%" },
@@ -10,7 +9,7 @@ const GOALS = [
 export default function ClimateGoalsDemo() {
   return (
     <div className="space-y-5">
-      <DemoBadge text="Statisk demonstration av framtida klimatmål" />
+      
       {GOALS.map((g) => {
         const pct = Math.min(100, (Math.min(g.current, g.target) / Math.max(g.current, g.target)) * 100);
         return (
@@ -28,6 +27,9 @@ export default function ClimateGoalsDemo() {
       <p className="text-xs text-gray-400">
         Visar vad systemet kan presentera när en säker datakälla (t.ex. VA SYD) finns.
       </p>
+      <p className="mt-3 text-xs text-red-500 dark:text-red-500">
+            Innehåller endast MOCKDATA, kan inte användas för att dra slutsatser om faktiskt utveckling. Alla platser är påhittade 
+        </p>
     </div>
   );
 }
