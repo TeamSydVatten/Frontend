@@ -6,8 +6,10 @@ import TwoPercentGoal from "@/components/sydvatten/TwoPercentGoal"
 import { LAKE_COLORS } from '@/utils/chart'
 import { useState } from "react"
 import LakeCard from "@/components/sydvatten/LakeCard"
-import EnergyEfficiency from "@/components/sydvatten/EnergyEffieciency"
-import EnergyConsumptionChart from "@/components/EnergyConsumptionChart"
+import YearlyElectricityChart from "@/components/sydvatten/electricity/YearlyElectricityChart";
+import EnergyPerM3Chart from "@/components/sydvatten/EnergyPerM3Chart";
+import { facilityOptions } from "@/utils/facilityOptions";
+import ClimateGoalsDemo from "@/components/sydvatten/ClimateGoalsDemo";
 
 const LAKES = [
   { id: "bolmen", title: "Bolmen",   color: LAKE_COLORS.bolmen },
@@ -15,7 +17,8 @@ const LAKES = [
   { id: "vomb",   title: "Vombsjön", color: LAKE_COLORS.vomb },
 ] as const;
 type LakeId = (typeof LAKES)[number]["id"];
-  
+
+
 const SustainabilityPage = () => {
   const [selected, setSelected] = useState<LakeId>("bolmen");
     const lake = LAKES.find((l) => l.id === selected)!;
@@ -23,19 +26,17 @@ const SustainabilityPage = () => {
     <>
     <div className="nature-background" />
     <div>
-      <PageMeta title="Hållbarhetsöversik | Sydvatten" description="Hållbarhetvy kopplade till olika mål för hållbarhet" />
-      <PageBreadcrumb pageTitle='Hållbarhetsöversikt'/>
+      <PageMeta title="Översikt | Sydvatten" description="Översikt över Sydvattens viktigaste nyckeltal och hållbarhetsmål" />
+      <PageBreadcrumb pageTitle="Översikt" />
       
       <div className="flex flex-col gap-6">
 
       {/* Övergripande KPI */}
       <ComponentCard
-        title="Hållbarhetsöversikt"
-        desc="Övergripande nyckeltal för Sydvattens hållbarhetsutveckling."
+        title="Klimatmål"
+        desc="Exempel på hur Sydvattens hållbarhetsmål kan visualiseras."
       >
-        <p>
-          SustainabilityOverview
-        </p>
+        <ClimateGoalsDemo />
         
       </ComponentCard>
 
@@ -100,22 +101,9 @@ const SustainabilityPage = () => {
 
 
       {/* Energieffektivitet */}
-      <ComponentCard
-          title="Energieffektivitet"
-          desc="Energiförbrukning per producerad kubikmeter dricksvatten."
-        >
-          <EnergyEfficiency />
-      </ComponentCard>
-
-
-      <ComponentCard
-          title="Energiförbrukning - EJ FÄRDIG, använder fel data just nu"
-          desc="Uppföljning av elanvändning och energieffektivitet i Sydvattens produktionsanläggningar."
-        >
-         
-            
-         <EnergyConsumptionChart/>
-        </ComponentCard>
+      <YearlyElectricityChart facilities={facilityOptions} />
+      <EnergyPerM3Chart />
+      
       
     </div>
     </div>

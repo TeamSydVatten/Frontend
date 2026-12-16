@@ -6,6 +6,7 @@ import PageBreadcrumb from '@/components/TailAdminComponents/common/PageBreadCru
 import PageMeta from '@/components/TailAdminComponents/common/PageMeta'
 import { LAKE_COLORS } from '@/utils/chart'
 import { useState } from "react";
+import FlowInformation from './FlowInformation'
 
 const LAKES = [
   { id: "bolmen", title: "Bolmen",   color: LAKE_COLORS.bolmen },
@@ -68,11 +69,7 @@ const LakeMetrics = () => {
         <VombMap/>
       </ComponentCard>
 
-      <ComponentCard title="Flowchart - FlowMap" desc=''>
-        <p className="mt-3 text-xs text-red-500 dark:text-red-500">
-            Ska innehålla ett flödesdiagram över hur vattnet går
-        </p>
-      </ComponentCard>
+      <FlowInformation/>
   </div>
   )
 }
