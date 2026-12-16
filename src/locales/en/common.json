@@ -968,20 +968,14 @@
       "forecastFor": "Prognos {year}",
       "forecastNote": "Enkel prognos, snitt {percent} % per år",
       "estimated": "{years} räknas med befolkningen från {populationYear}, nyare siffror finns inte än.",
+      "householdNote": "Räknat på {percent} % av flödet, hushållens andel.",
+      "goalFor": "Mål {year}",
+      "goalLine": "Mål {year}: {liters} L",
+      "aboveGoal": "{liters} liter över målet idag",
+      "belowGoal": "{liters} liter under målet idag",
       "tooFewYears": "Minst två hela år behövs för en trend.",
       "loading": "Hämtar data...",
       "error": "Kunde inte hämta data"
-    },
-    "flow": {
-      "title": "Vattenflöde över tid",
-      "subtitle": "{municipality} · nettoflöde per dygn (PLUS − MINUS)",
-      "seriesName": "Nettoflöde",
-      "average": "Medelflöde i perioden",
-      "volume": "Total volym i perioden",
-      "loading": "Hämtar data...",
-      "noData": "Ingen flödesdata för vald period",
-      "error": "Kunde inte hämta flödesdata",
-      "source": "Källa: Sydvattens flödesmätare, dygnsmedel."
     }
   },
   "exportMenu": {

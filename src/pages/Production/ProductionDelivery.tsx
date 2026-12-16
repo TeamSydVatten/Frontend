@@ -15,13 +15,16 @@ import ProductionOverTimeChart from "@/components/sydvatten/production/Productio
 import SeasonChart from "@/components/sydvatten/production/SeasonChart";
 import TrendForecastChart from "@/components/sydvatten/production/TrendForecastChart";
 import YearComparisonChart from "@/components/sydvatten/production/YearComparisonChart";
-import { ALL_PLANTS, completeYears, monthlyProduction } from "@/utils/production";
+import { ALL_PLANTS, HOUSEHOLD_SHARE, completeYears, monthlyProduction } from "@/utils/production";
 import PageMeta from "@/components/TailAdminComponents/common/PageMeta";
 import PageBreadcrumb from "@/components/TailAdminComponents/common/PageBreadCrumb";
 import DescriptionModalButton from "@/components/descriptionModal/DescriptionModalButton";
 import { compareProductionPerYearDescription, productionDescription } from "@/data/descriptionData";
 import { ChartPieDonutText } from "@/components/sydvatten/ExampleBarChart";
 import EnergyEfficiency from "@/components/sydvatten/EnergyEffieciency";
+
+// Per invånare räknas bara hushållens del av vattnet
+const HOUSEHOLD_NOTE = `räknat på ${Math.round(HOUSEHOLD_SHARE * 100)} % (hushållens andel).`;
 
 // Fetch everything from this date. The API only returns days that have data.
 const FROM_DATE = "2000-01-01";
@@ -134,7 +137,7 @@ export default function ProductionDelivery() {
 
       <ComponentCard
         title="Produktion per invånare"
-        desc="Alla verk, delat med befolkningen i kommunerna Sydvatten levererar till. Liter per invånare och dygn."
+        desc={`Alla verk, delat med befolkningen i kommunerna Sydvatten levererar till. Liter per invånare och dygn, ${HOUSEHOLD_NOTE}`}
       >
         <PerInhabitantChart
           monthlyTotal={monthly[ALL_PLANTS]}
@@ -151,7 +154,7 @@ export default function ProductionDelivery() {
         <div className="min-w-0 xl:col-span-5">
           <ComponentCard
             title="Leverans per invånare, per kommun"
-            desc="Liter per invånare och dygn. Klicka på en kommun för att se dess trend."
+            desc={`Liter per invånare och dygn, ${HOUSEHOLD_NOTE} Klicka på en kommun för att se dess trend.`}
           >
             <MunicipalityComparisonChart
               delivery={data.delivery}
@@ -168,7 +171,7 @@ export default function ProductionDelivery() {
         <div className="min-w-0 xl:col-span-7">
           <ComponentCard
             title="Trend och prognos"
-            desc="Hela år, liter per invånare och dygn. Tabellen visar befolkningen som används."
+            desc={`Hela år, liter per invånare och dygn, ${HOUSEHOLD_NOTE} Tabellen visar befolkningen som används.`}
           >
             <TrendForecastChart
               delivery={data.delivery}
