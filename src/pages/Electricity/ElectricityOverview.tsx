@@ -19,6 +19,7 @@ import DateRangePicker, {
 import { isoDate, useLatestPowerDate } from "@/hooks/useLatestPowerDate";
 import DescriptionModalButton from "@/components/descriptionModal/DescriptionModalButton";
 import { electricityPeriodDescription, nodataDescription } from "@/data/descriptionData";
+import YearlyElectricityChart from "@/components/sydvatten/electricity/YearlyElectricityChart";
 
 // Ett anrop per anläggning, så perioden begränsas till ett år
 const MAX_PERIOD_DAYS = 365;
@@ -72,13 +73,22 @@ function getPowerLocation(id: string, name: string) {
   return powerLocations[id] ?? name;
 }
 
+// NYTT: anläggningar i det format årsdiagrammet vill ha
+const facilityOptions = facilities.map((facility) => ({
+  id: facility.id,
+  label: facility.name,
+  location: getPowerLocation(facility.id, facility.name),
+}));
+
 function sumUsage(rows: PowerRow[]) {
   return rows.reduce((sum, row) => sum + row.usage, 0);
 }
 
-function formatUsage(value: number) {
-  return value.toLocaleString("sv-SE", {
-    maximumFractionDigits: 1,
+// ÄNDRAT: kWh -> GWh
+function formatUsage(kwh: number) {
+  return (kwh / 1_000_000).toLocaleString("sv-SE", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 3,
   });
 }
 
@@ -311,9 +321,12 @@ export default function ElOverview() {
   });
 
   // Data förberedlser till Taladmin Line Chart
-  const chartData = hasData
-    ? buildDailySeries(chartRows, latestTime, period)
-    : [];
+  const chartData = (
+    hasData ? buildDailySeries(chartRows, latestTime, period) : []
+  ).map((point) => ({
+    ...point,
+    usage: point.usage === null ? null : point.usage / 1_000_000,
+  }));
 
   // Sparar diagrammet som bild med vald anläggning och period
   const exportUsagePng = () => {
@@ -373,7 +386,6 @@ export default function ElOverview() {
     };
   });
 
-  // Sammanfatta resultatet
   const decreasingCount = insights.filter(
     (item) => item.status === "decrease",
   ).length;
@@ -411,6 +423,8 @@ export default function ElOverview() {
         )}
       </header>
 
+      <YearlyElectricityChart facilities={facilityOptions} />
+
       {range && (
         <DateRangePicker
           value={range}
@@ -439,7 +453,7 @@ export default function ElOverview() {
             loading
               ? "Laddar..."
               : currentRows.length
-                ? `${formatUsage(totalUsage)} kWh`
+                ? `${formatUsage(totalUsage)} GWh` // ÄNDRAT
                 : "—"
           }
           description={`${period} dagar i vald period`}
@@ -527,7 +541,7 @@ export default function ElOverview() {
                   </span>
 
                   <span className="text-gray-500">
-                    {formatUsage(usage)} kWh
+                    {formatUsage(usage)} GWh {/* ÄNDRAT */}
                   </span>
                 </div>
 
@@ -707,7 +721,7 @@ export default function ElOverview() {
   );
 }
 
-//lunchpaus jobbat 2 timmar
+
 function SummaryCard({
   title,
   value,
