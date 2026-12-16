@@ -13,9 +13,8 @@ import {
   MdInfoOutline,
 } from "react-icons/md";
 import PageBreadcrumb from "@/components/TailAdminComponents/common/PageBreadCrumb";
-import DateRangePicker, {
-  type DateRangeValue,
-} from "@/components/sydvatten/DateRangePicker";
+import DateRangePicker from "@/components/sydvatten/DateRangePicker";
+import type { DateRangeValue } from "@/types/dateRange";
 import { isoDate, useLatestPowerDate } from "@/hooks/useLatestPowerDate";
 import DescriptionModalButton from "@/components/descriptionModal/DescriptionModalButton";
 import { electricityPeriodDescription, nodataDescription } from "@/data/descriptionData";

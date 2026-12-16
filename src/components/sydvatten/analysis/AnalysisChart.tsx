@@ -5,8 +5,9 @@ import { useTranslation } from "react-i18next";
 import Button from "@/components/ui/button/Button";
 import { BASE_OPTIONS } from "@/utils/chart";
 import { formatMonth, formatNumber } from "@/utils/production";
-import { fetchMonthly, monthsBetween, type MonthlyValues } from "./analysisData";
-import { kpiOptionById, type AnalysisSelection, type KpiId } from "./kpiOptions";
+import { fetchMonthly, monthsBetween } from "./analysisData";
+import { kpiOptionById } from "./kpiOptions";
+import type { AnalysisSelection, KpiId, MonthlyValues } from "@/types/analysis";
 import ChartExportMenu from "@/components/exportMenu/ChartExportMenu";
 import { toFileName } from "@/utils/chartExport";
 

@@ -3,7 +3,8 @@ import { useState } from 'react'
 import KpiSelector from '@/components/sydvatten/analysis/KpiSelector'
 import AnalysisChart from '@/components/sydvatten/analysis/AnalysisChart'
 import HistoryCards from '@/components/sydvatten/analysis/HistoryCards'
-import { defaultAnalysisSelection, type AnalysisSelection } from '@/components/sydvatten/analysis/kpiOptions'
+import { defaultAnalysisSelection } from '@/components/sydvatten/analysis/kpiOptions'
+import type { AnalysisSelection } from '@/types/analysis'
 import PageBreadcrumb from '@/components/TailAdminComponents/common/PageBreadCrumb'
 
 const Analysvy = () => {

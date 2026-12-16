@@ -1,37 +1,15 @@
 import { useMemo, useState } from "react";
 import type { ApexOptions } from "apexcharts";
 import Chart from "react-apexcharts";
-import DateRangePicker, { type DateRangeValue } from "@/components/sydvatten/DateRangePicker"; // justera sökvägen
+import DateRangePicker from "@/components/sydvatten/DateRangePicker";
+import type { DateRangeValue } from "@/types/dateRange";
+import type { ChartPoint, HistoryRow, LakeSeries } from "@/types/lake";
 import DescriptionModalButton from "../descriptionModal/DescriptionModalButton";
 import { lakeDataDescription } from "@/data/descriptionData";
 import { Waves, History } from "lucide-react";
 import ChartExportMenu from "@/components/exportMenu/ChartExportMenu";
 import { formatPeriod, toFileName } from "@/utils/chartExport";
 import { isoDate } from "@/hooks/useLatestPowerDate";
-/* ---------- typer ---------- */
-
-export interface ChartPoint {
-  x: number; // tid i millisekunder
-  y: number;
-}
-
-export interface LakeSeries {
-  name: string;
-  type: "line" | "area" | "bar";
-  data: ChartPoint[];
-  color?: string;
-  axis?: "left" | "right" | "temperature"; // standard: left
-  unit?: string; // t.ex. "m", "mm", "°C"
-}
-
-export interface HistoryRow {
-  label: string;        // t.ex. "2025"
-  color: string;        // årets färg
-  series: LakeSeries[]; // samma serier som huvuddiagrammet, för det året
-}
-
-// Perioden är Date-objekt
-export type { DateRangeValue };
 
 interface LakeChartProps {
   title?: string;                       // standard "Vattennivåer"

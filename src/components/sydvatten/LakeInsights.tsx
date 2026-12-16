@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { Lightbulb, ArrowUp, ArrowDown, Minus } from "lucide-react";
-import type { ChartPoint, DateRangeValue } from "@/components/sydvatten/LakeChart";
+import type { DateRangeValue } from "@/types/dateRange";
+import type { ChartPoint } from "@/types/lake";
 
 /* ---------- typer ---------- */
 

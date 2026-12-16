@@ -1,11 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import fetchAPI from "@/APIservices/APIClient";
-import LakeChart, {
-  type ChartPoint,
-  type DateRangeValue,
-  type HistoryRow,
-  type LakeSeries,
-} from "@/components/sydvatten/LakeChart";
+import LakeChart from "@/components/sydvatten/LakeChart";
+import type { DateRangeValue } from "@/types/dateRange";
+import type { ChartPoint, HistoryRow, LakeSeries } from "@/types/lake";
+import type { EfficiencyRow } from "@/types/energy";
 const PLANTS = ["Vombverket", "Ringsjöverket"];
 import { PLANT_COLORS } from "@/utils/chart";
 const GRAY = "#98a2b3";
@@ -15,14 +13,6 @@ const DEFAULT_RANGE: DateRangeValue = {
   from: new Date(2025, 0, 1),
   to: new Date(2025, 11, 31),
 };
-
-interface EfficiencyRow {
-  plant: string;
-  date: string;
-  energy: number;
-  production: number;
-  efficiency: number;
-}
 
 interface PlantSummary {
   plant: string;

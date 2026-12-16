@@ -11,8 +11,8 @@ import {
   populationFor,
   totalPopulationFor,
   yearlyProductionPerInhabitant,
-  type MonthlyProduction,
 } from "@/utils/production";
+import type { MonthlyProduction } from "@/types/production";
 import DescriptionModalButton from "@/components/descriptionModal/DescriptionModalButton";
 import { compareProductionPerYearDescription } from "@/data/descriptionData";
 import ChartExportMenu from "@/components/exportMenu/ChartExportMenu";

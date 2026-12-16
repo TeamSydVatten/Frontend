@@ -9,8 +9,8 @@ import {
   formatNumber,
   seasonProduction,
   yearColor,
-  type MonthlyProduction,
 } from "@/utils/production";
+import type { MonthlyProduction } from "@/types/production";
 import ChartExportMenu from "@/components/exportMenu/ChartExportMenu";
 import { toFileName } from "@/utils/chartExport";
 import DescriptionModalButton from "@/components/descriptionModal/DescriptionModalButton";

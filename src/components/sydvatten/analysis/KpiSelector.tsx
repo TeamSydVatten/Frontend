@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 import { IoBarChart } from "react-icons/io5";
 import DataSourceSelect from "./DataSourceSelect";
 import PeriodSelector from "./PeriodSelector";
-import { MAX_SOURCES, type AnalysisSelection, type KpiId } from "./kpiOptions";
+import { MAX_SOURCES } from "./kpiOptions";
+import type { AnalysisSelection, KpiId } from "@/types/analysis";
 
 interface KpiSelectorProps {
   value: AnalysisSelection;

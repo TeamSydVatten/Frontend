@@ -7,8 +7,8 @@ import {
   formatMonth,
   formatNumber,
   monthlyProductionPerInhabitant,
-  type MonthlyProduction,
 } from "@/utils/production";
+import type { MonthlyProduction } from "@/types/production";
 import ChartExportMenu from "@/components/exportMenu/ChartExportMenu";
 import { toFileName } from "@/utils/chartExport";
 

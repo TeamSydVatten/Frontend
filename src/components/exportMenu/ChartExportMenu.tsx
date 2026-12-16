@@ -1,5 +1,6 @@
 import ExportMenu from "@/components/exportMenu/ExportMenu";
-import { exportChartPng, type ChartPngOptions } from "@/utils/chartExport";
+import { exportChartPng } from "@/utils/chartExport";
+import type { ChartPngOptions } from "@/types/chart";
 
 /**
  * Exportera-knappen kopplad till ett ApexCharts-diagram.

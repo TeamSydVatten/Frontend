@@ -4,8 +4,8 @@ import { BASE_OPTIONS, PLANT_COLORS } from "@/utils/chart";
 import {
   formatMonth,
   formatNumber,
-  type MonthlyProduction,
 } from "@/utils/production";
+import type { MonthlyProduction } from "@/types/production";
 import ChartExportMenu from "@/components/exportMenu/ChartExportMenu";
 import { toFileName } from "@/utils/chartExport";
 

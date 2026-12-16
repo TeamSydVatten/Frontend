@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 import { IoArrowDown, IoArrowUp } from "react-icons/io5";
 import { formatNumber } from "@/utils/production";
 import { fetchPeriodTotal, yearsBack } from "./analysisData";
-import { kpiOptionById, type AnalysisSelection, type KpiId } from "./kpiOptions";
+import { kpiOptionById } from "./kpiOptions";
+import type { AnalysisSelection, KpiId } from "@/types/analysis";
 
 // Index 0 = vald period, 1 = året innan, osv. null = ingen data det året
 type YearValues = (number | null)[];
