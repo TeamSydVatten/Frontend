@@ -1,8 +1,5 @@
 import PageMeta from '@/components/TailAdminComponents/common/PageMeta'
 import { useState } from 'react'
-import exampleImage from './klippi.png'
-import ComponentCard from '@/components/TailAdminComponents/common/ComponentCard'
-import DescriptionOfData from '@/components/sydvatten/DescriptionOfData'
 import KpiSelector from '@/components/sydvatten/analysis/KpiSelector'
 import AnalysisChart from '@/components/sydvatten/analysis/AnalysisChart'
 import HistoryCards from '@/components/sydvatten/analysis/HistoryCards'
@@ -20,23 +17,6 @@ const Analysvy = () => {
     <KpiSelector value={selection} onChange={setSelection} />
     <AnalysisChart selection={selection} />
     <HistoryCards selection={selection} />
-
-    <ComponentCard title="Hur analys ska se ut" >
-       <DescriptionOfData description='Förklaring av issue finns nedan:'/>
-       <a href="https://github.com/TeamSydVatten/Frontend/issues/9"
-              target="_blank"
-            rel="noopener noreferrer">
-            Länk till SuperComponent. Innehåller även tre subcomponents
-            </a>
-       </ComponentCard>
-
-
-       
-       <ComponentCard title="Exempelbild">
-        <img
-      className=" h-1201px w-902px object-cover object-center" src={exampleImage} alt="cool pix"/>
-       </ComponentCard>
- 
     </div>
     
   )
