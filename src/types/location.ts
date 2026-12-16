@@ -21,11 +21,3 @@ export interface Location extends BaseLocation {
     water: Point[];
   };
 }
-
-export interface Municipality extends Named {
-  regionCode: string;
-  population: number;
-  totalConsumption: number;
-  waterLoss: number;
-  lastfiveyears: Record<number, number>;
-}

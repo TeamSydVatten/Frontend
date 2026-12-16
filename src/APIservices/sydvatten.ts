@@ -1,3 +1,9 @@
+import type {
+  DailyProductionRow,
+  PopulationRow,
+  YearlyDeliveryRow,
+} from "@/types/api";
+
 export const API_URL = "http://localhost:8000";
 
 // The API always answers HTTP 200 and puts the real status in the body,
@@ -20,28 +26,6 @@ async function getData<T>(path: string): Promise<T[]> {
 }
 
 export const PLANTS = ["Vombverket", "Ringsjöverket"];
-
-// Average flow per plant and day, in L/s.
-export interface DailyProductionRow {
-  plant: string;
-  date: string;
-  water_flow: number;
-}
-
-// Delivered water per municipality and year, in litres.
-export interface YearlyDeliveryRow {
-  municipality: string;
-  year: number;
-  total_pos: number;
-  total_neg: number;
-  total_sum: number;
-}
-
-export interface PopulationRow {
-  municipality: string;
-  year: number;
-  population: number;
-}
 
 export function getDailyProduction(
   plant: string,

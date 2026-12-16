@@ -1,17 +1,10 @@
 import fetchAPI from "@/APIservices/APIClient";
 import { municipalities } from "@/data/municipalities";
+import type { MunicipalityStats } from "@/types/municipality";
 
 export const CURRENT_YEAR = new Date().getFullYear();
 // De fem senaste åren, senaste först
 export const YEARS = Array.from({ length: 5 }, (_, i) => CURRENT_YEAR - i);
-
-export type MunicipalityStats = {
-  id: string;
-  name: string;
-  population: number | null;
-  flowByYear: Record<number, number>; // netto, m³/år
-  lossByYear: Record<number, number>; // total_neg, m³/år
-};
 
 async function loadAll(): Promise<Record<string, MunicipalityStats>> {
   const [populationRes, flowRes] = await Promise.all([

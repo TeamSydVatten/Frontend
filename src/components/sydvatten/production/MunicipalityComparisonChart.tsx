@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { ApexOptions } from "apexcharts";
 import Chart from "react-apexcharts";
-import type { PopulationRow, YearlyDeliveryRow } from "@/APIservices/sydvatten";
+import type { PopulationRow, YearlyDeliveryRow } from "@/types/api";
 import { BASE_OPTIONS, SELECT_CLASS } from "@/utils/chart";
 import { deliveryPerInhabitant, formatNumber, populationFor } from "@/utils/production";
 import DescriptionModalButton from "@/components/descriptionModal/DescriptionModalButton";

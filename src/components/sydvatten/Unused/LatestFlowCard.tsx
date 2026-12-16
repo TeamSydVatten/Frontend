@@ -1,6 +1,6 @@
 import { IoWater } from "react-icons/io5";
 import type { Location } from "@/types/location";
-import type { DailyFlowRow } from "@/types/APItypes";
+import type { FlowAvgRow as DailyFlowRow } from "@/types/api";
 import flowAPI from "@/APIservices/APIClient";
 import { useState, useEffect } from "react";
 import MetricCard from "../MetricCard";
