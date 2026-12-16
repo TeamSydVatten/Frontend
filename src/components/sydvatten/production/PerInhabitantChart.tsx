@@ -1,14 +1,14 @@
 import type { ApexOptions } from "apexcharts";
 import Chart from "react-apexcharts";
-import type { PopulationRow } from "@/APIservices/sydvatten";
+import type { PopulationRow } from "@/types/api";
 import { BASE_OPTIONS, PLANT_COLORS } from "@/utils/chart";
 import {
   ALL_PLANTS,
   formatMonth,
   formatNumber,
   monthlyProductionPerInhabitant,
-  type MonthlyProduction,
 } from "@/utils/production";
+import type { MonthlyProduction } from "@/types/production";
 import ChartExportMenu from "@/components/exportMenu/ChartExportMenu";
 import { toFileName } from "@/utils/chartExport";
 

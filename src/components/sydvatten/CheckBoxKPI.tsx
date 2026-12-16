@@ -1,6 +1,5 @@
 import Checkbox from "../form/input/Checkbox";
-
-export type KpiKey = "electric" | "precipitation" | "water";
+import type { KpiKey } from "@/types/analysis";
 
 export const KPI_OPTIONS: { key: KpiKey; label: string; color: string }[] = [
   { key: "electric", label: "Elförbrukning", color: "#465FFF" },

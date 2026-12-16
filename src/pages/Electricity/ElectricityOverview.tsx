@@ -13,13 +13,13 @@ import {
   MdInfoOutline,
 } from "react-icons/md";
 import PageBreadcrumb from "@/components/TailAdminComponents/common/PageBreadCrumb";
-import DateRangePicker, {
-  type DateRangeValue,
-} from "@/components/sydvatten/DateRangePicker";
+import DateRangePicker from "@/components/sydvatten/DateRangePicker";
+import type { DateRangeValue } from "@/types/dateRange";
 import { isoDate, useLatestPowerDate } from "@/hooks/useLatestPowerDate";
 import DescriptionModalButton from "@/components/descriptionModal/DescriptionModalButton";
 import { electricityPeriodDescription, nodataDescription } from "@/data/descriptionData";
 import YearlyElectricityChart from "@/components/sydvatten/electricity/YearlyElectricityChart";
+import type { PowerRow } from "@/types/api";
 
 // Ett anrop per anläggning, så perioden begränsas till ett år
 const MAX_PERIOD_DAYS = 365;
@@ -29,12 +29,6 @@ const POWER_PRESETS = [
   { labelKey: "dateRange.presets.quarter", days: 90 },
   { labelKey: "dateRange.presets.year", days: 365 },
 ];
-
-interface PowerRow {
-  location: string;
-  timestamp: string;
-  usage: number;
-}
 
 interface PowerResponse {
   data: PowerRow[];

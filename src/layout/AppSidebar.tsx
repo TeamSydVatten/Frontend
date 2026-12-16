@@ -7,7 +7,8 @@ import {
   HorizontaLDots,
 } from "../icons";
 import { cn } from "../utils";
-import { navItems, type NavItem } from "./navItems";
+import { navItems } from "./navItems";
+import type { NavItem } from "@/types/navigation";
 import { ThemeToggleButton } from "@/components/TailAdminComponents/common/ThemeToggleButton";
 import logoDark from "@/components/ui/sydvatten_svart_transparent.png";
 import logoLight from "@/components/ui/sydvatten_vit_transparent.png";

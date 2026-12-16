@@ -2,7 +2,8 @@ import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { IoAddCircleOutline, IoChevronDown } from "react-icons/io5";
 import { cn } from "@/utils";
-import { kpiOptionById, kpiOptions, type KpiId } from "./kpiOptions";
+import { kpiOptionById, kpiOptions } from "./kpiOptions";
+import type { KpiId } from "@/types/analysis";
 
 interface DataSourceSelectProps {
   /** Platsens nummer, 1–5 */

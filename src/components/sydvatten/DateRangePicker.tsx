@@ -7,18 +7,7 @@ import { Popover, PopoverTrigger } from "@/components/ui/popover";
 import { RangeCalendar } from "@/components/ui/calendar";
 import { CalenderIcon } from "@/icons";
 import { cn } from "@/lib/utils";
-
-export interface DateRangeValue {
-  from: Date;
-  to: Date;
-}
-
-export interface DateRangePreset {
-  /** i18n-nyckel för knappens text */
-  labelKey: string;
-  /** Antal dagar bakåt från sista dagen med data */
-  days: number;
-}
+import type { DateRangePreset, DateRangeValue } from "@/types/dateRange";
 
 /** Snabbval som passar de flesta diagram */
 const DEFAULT_PRESETS: DateRangePreset[] = [

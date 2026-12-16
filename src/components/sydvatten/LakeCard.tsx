@@ -1,11 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import fetchAPI from "@/APIservices/APIClient";
-import LakeChart, {
-  type ChartPoint,
-  type DateRangeValue,
-  type HistoryRow,
-  type LakeSeries,
-} from "@/components/sydvatten/LakeChart";
+import LakeChart from "@/components/sydvatten/LakeChart";
+import type { DateRangeValue } from "@/types/dateRange";
+import type { ChartPoint, HistoryRow, LakeSeries } from "@/types/lake";
 import { PRECIPITATION_COLOR, TEMPERATURE_COLOR } from "@/utils/chart";
 import { TEMPERATURE_STATIONS } from "@/utils/tempStations";
 import LakeInsights from "./LakeInsights";

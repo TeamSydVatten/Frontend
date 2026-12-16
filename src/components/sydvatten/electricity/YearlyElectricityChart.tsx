@@ -6,19 +6,13 @@ import ChartExportMenu from "@/components/exportMenu/ChartExportMenu";
 import DescriptionModalButton from "@/components/descriptionModal/DescriptionModalButton";
 import { electricityPeriodDescription } from "@/data/descriptionData";
 import { toFileName } from "@/utils/chartExport";
-
-export interface FacilityOption {
-  id: string;
-  label: string;
-  location: string; // namnet som används i API-data
-}
+import type { PowerRow } from "@/types/api";
+import type { FacilityOption } from "@/types/ElectricityData";
 
 interface Props {
   facilities: FacilityOption[];
   yearsBack?: number;
 }
-
-interface Row { location: string; timestamp: string; usage: number }
 
 interface YearTotals {
   year: number;
@@ -51,7 +45,7 @@ export default function YearlyElectricityChart({ facilities, yearsBack = 5 }: Pr
           list.map(async (year): Promise<YearTotals> => {
             const isCurrent = year === thisYear;
             const to = isCurrent ? today.toISOString().slice(0, 10) : `${year}-12-31`;
-            const res = (await getPowerDaily(`${year}-01-01`, to)) as { data: Row[] };
+            const res = (await getPowerDaily(`${year}-01-01`, to)) as { data: PowerRow[] };
 
             const byLocation: Record<string, number> = {};
             for (const r of res.data ?? []) {

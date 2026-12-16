@@ -1,21 +1,6 @@
-import type { ReactNode } from "react";
 import { IoFlash, IoPeople, IoRainy, IoWater } from "react-icons/io5";
 import { MdOutlineWater } from "@/icons";
-
-export type KpiId =
-  | "electricity"
-  | "waterProduction"
-  | "precipitation"
-  | "waterLevel"
-  | "population";
-
-export interface KpiOption {
-  id: KpiId;
-  /** Nyckel i common.json under analysis.kpiSelector.sources */
-  labelKey: string;
-  unit: string;
-  icon: ReactNode;
-}
+import type { AnalysisSelection, KpiId, KpiOption } from "@/types/analysis";
 
 export const kpiOptions: KpiOption[] = [
   {
@@ -57,13 +42,6 @@ export const kpiOptionById = Object.fromEntries(
 export const MAX_SOURCES = 5;
 
 export const historyYearOptions = [1, 2, 3, 4, 5];
-
-/** Allt som KPI-väljaren håller koll på. Diagrammet (issue #11) läser samma objekt. */
-export interface AnalysisSelection {
-  sources: (KpiId | null)[];
-  period: { from: string; to: string };
-  historical: { enabled: boolean; years: number };
-}
 
 export const defaultAnalysisSelection: AnalysisSelection = {
   sources: ["electricity", "waterProduction", "precipitation", "waterLevel", null],

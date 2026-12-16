@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 import DatePicker from "@/components/form/date-picker";
 import Select from "@/components/form/Select";
 import Switch from "@/components/form/switch/Switch";
-import { historyYearOptions, type AnalysisSelection } from "./kpiOptions";
+import { historyYearOptions } from "./kpiOptions";
+import type { AnalysisSelection } from "@/types/analysis";
 
 type Period = AnalysisSelection["period"];
 type Historical = AnalysisSelection["historical"];

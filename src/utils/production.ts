@@ -2,7 +2,8 @@ import type {
   DailyProductionRow,
   PopulationRow,
   YearlyDeliveryRow,
-} from "@/APIservices/sydvatten";
+} from "@/types/api";
+import type { MonthlyProduction } from "@/types/production";
 
 export const ALL_PLANTS = "Alla verk";
 
@@ -45,11 +46,6 @@ function daysInYear(year: number): number {
 }
 
 // ---------- Production ----------
-
-export interface MonthlyProduction {
-  month: string; // "2025-03"
-  m3: number;
-}
 
 /**
  * Production per month in m³.

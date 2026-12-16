@@ -1,4 +1,5 @@
-import fetchAPI, { type PowerRow } from "@/APIservices/APIClient";
+import fetchAPI from "@/APIservices/APIClient";
+import type { PowerRow } from "@/types/api";
 
 // Backend har bara el per anläggning, ingen endpoint som listar dem.
 // Namnen är samma som "location" i databasen.

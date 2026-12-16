@@ -3,7 +3,7 @@ import type { ApexOptions } from "apexcharts";
 import Chart from "react-apexcharts";
 import { useTranslation } from "react-i18next";
 import fetchAPI from "@/APIservices/APIClient";
-import type { PopulationRow } from "@/types/APItypes";
+import type { PopulationRow } from "@/types/api";
 import { cn } from "@/utils";
 import DescriptionModalButton from "../descriptionModal/DescriptionModalButton";
 import { nodataDescription } from "@/data/descriptionData";

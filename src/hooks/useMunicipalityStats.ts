@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { getMunicipalityStats, type MunicipalityStats } from "@/APIservices/municipalityData";
+import { getMunicipalityStats } from "@/APIservices/municipalityData";
+import type { MunicipalityStats } from "@/types/municipality";
 
 export function useMunicipalityStats() {
   const [stats, setStats] = useState<Record<string, MunicipalityStats>>({});

@@ -2,12 +2,7 @@
 import { useEffect, useState } from "react";
 import { getPowerDaily } from "@/APIservices/power";
 import { isoDate } from "@/hooks/useLatestPowerDate";
-
-export interface PowerRow {
-  location: string;
-  timestamp: string;
-  usage: number;
-}
+import type { PowerRow } from "@/types/api";
 
 let cache: Promise<PowerRow[]> | null = null;
 

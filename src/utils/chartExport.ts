@@ -1,15 +1,5 @@
 import ApexCharts from "apexcharts";
-
-export interface ChartPngOptions {
-  /** Samma id som ligger i diagrammets options.chart.id */
-  chartId: string;
-  /** Rubrik överst i bilden, t.ex. "Vattenflöde över tid" */
-  title: string;
-  /** Rad under rubriken, t.ex. kommun och vald period */
-  subtitle?: string;
-  /** Filnamn utan .png */
-  fileName: string;
-}
+import type { ChartPngOptions } from "@/types/chart";
 
 // Färger från @theme (gray-800 och gray-500), bilden har alltid vit bakgrund
 // så att den går att klistra in i rapporter och presentationer.

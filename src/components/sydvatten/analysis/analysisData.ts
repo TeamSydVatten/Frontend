@@ -3,10 +3,7 @@ import { getPowerDaily } from "@/APIservices/power";
 import { PLANTS, getDailyProduction, getPopulation } from "@/APIservices/sydvatten";
 import { municipalities } from "@/data/municipalities";
 import { monthlyProduction, totalPopulationFor } from "@/utils/production";
-import type { KpiId } from "./kpiOptions";
-
-// månad ("2025-03") -> värde
-export type MonthlyValues = Record<string, number>;
+import type { KpiId, MonthlyValues } from "@/types/analysis";
 
 // Alla månader mellan två datum, t.ex. ["2025-01", "2025-02", ...]
 export function monthsBetween(from: string, to: string) {

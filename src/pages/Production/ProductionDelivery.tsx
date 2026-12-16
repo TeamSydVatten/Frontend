@@ -4,10 +4,12 @@ import {
   getDailyProduction,
   getPopulation,
   getYearlyDelivery,
-  type DailyProductionRow,
-  type PopulationRow,
-  type YearlyDeliveryRow,
 } from "@/APIservices/sydvatten";
+import type {
+  DailyProductionRow,
+  PopulationRow,
+  YearlyDeliveryRow,
+} from "@/types/api";
 import ComponentCard from "@/components/TailAdminComponents//common/ComponentCard";
 import MunicipalityComparisonChart from "@/components/sydvatten/production/MunicipalityComparisonChart";
 import PerInhabitantChart from "@/components/sydvatten/production/PerInhabitantChart";

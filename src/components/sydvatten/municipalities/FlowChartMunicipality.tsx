@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { ApexOptions } from "apexcharts";
 import Chart from "react-apexcharts";
 import fetchAPI from "@/APIservices/APIClient";
-import type { HourlyFlowRow } from "@/APIservices/APIClient";
+import type { HourlyFlowRow } from "@/types/api";
 
 type Props = {
   municipality: string;

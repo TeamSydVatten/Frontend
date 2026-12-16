@@ -3,7 +3,7 @@ import type { ApexOptions } from "apexcharts";
 import Chart from "react-apexcharts";
 import { useTranslation } from "react-i18next";
 import fetchAPI from "@/APIservices/APIClient";
-import type { MonthlyFlowSumRow, PopulationRow } from "@/APIservices/APIClient";
+import type { MonthlyFlowSumRow, PopulationRow } from "@/types/api";
 import { BASE_OPTIONS } from "@/utils/chart";
 import {
   HOUSEHOLD_SHARE,
