@@ -6,6 +6,7 @@ import fetchAPI from "@/APIservices/APIClient";
 import type { MonthlyFlowSumRow, PopulationRow } from "@/APIservices/APIClient";
 import { BASE_OPTIONS } from "@/utils/chart";
 import {
+  HOUSEHOLD_SHARE,
   deliveryPerInhabitant,
   forecastByAverageChange,
   formatNumber,
@@ -14,6 +15,8 @@ import {
 } from "@/utils/production";
 import ChartExportMenu from "@/components/exportMenu/ChartExportMenu";
 import { toFileName } from "@/utils/chartExport";
+import DescriptionModalButton from "../descriptionModal/DescriptionModalButton";
+import { perInhabitantDescription } from "@/data/descriptionData";
 
 interface FlowPerInhabitantChartProps {
   /** Kommunens namn som i databasen, t.ex. "Malmö" */
@@ -21,6 +24,9 @@ interface FlowPerInhabitantChartProps {
 }
 
 const FORECAST_YEARS = 3;
+// Målet: 100 liter per invånare och dygn år 2040
+const GOAL_YEAR = 2040;
+const GOAL_LITERS = 100;
 
 /** Vatten per invånare och dygn, ett värde per hela år, med trend och prognos. */
 export default function FlowPerInhabitantChart({ municipality }: FlowPerInhabitantChartProps) {
@@ -96,6 +102,14 @@ export default function FlowPerInhabitantChart({ municipality }: FlowPerInhabita
   // Senaste befolkningen gäller även åren efter, t.ex. 2025 räknas med SCB 2024
   const estimated = rows.filter((row) => row.populationYear !== row.year);
 
+  // Skillnad mot målet, positivt = över målet
+  const goalDiff = latest ? (latest.value as number) - GOAL_LITERS : 0;
+
+  // Y-axeln ska alltid räcka till mållinjen
+  const allValues = [...values, ...(forecast?.forecast ?? []), GOAL_LITERS];
+  const yMin = Math.floor((Math.min(...allValues) * 0.95) / 10) * 10;
+  const yMax = Math.ceil((Math.max(...allValues) * 1.05) / 10) * 10;
+
   const chartId = `flow-per-inhabitant-${toFileName(municipality)}`;
   const subtitle = first && latest
     ? t("municipality.perInhabitant.subtitle", { municipality, from: first.year, to: latest.year })
@@ -124,11 +138,29 @@ export default function FlowPerInhabitantChart({ municipality }: FlowPerInhabita
     markers: { size: [4, 0, 4] },
     xaxis: { categories: [...rows.map((row) => String(row.year)), ...forecastYears.map(String)] },
     yaxis: {
+      min: yMin,
+      max: yMax,
       title: { text: t("municipality.perInhabitant.unit") },
       labels: { formatter: (value) => formatNumber(value) },
     },
     tooltip: {
       y: { formatter: (value) => `${formatNumber(value, 1)} ${t("municipality.perInhabitant.unit")}` },
+    },
+    annotations: {
+      yaxis: [
+        {
+          y: GOAL_LITERS,
+          borderColor: "#12b76a", // success-500
+          strokeDashArray: 4,
+          label: {
+            text: t("municipality.perInhabitant.goalLine", { year: GOAL_YEAR, liters: GOAL_LITERS }),
+            position: "left",
+            textAnchor: "start",
+            borderColor: "#12b76a",
+            style: { color: "#fff", background: "#12b76a" },
+          },
+        },
+      ],
     },
   };
 
@@ -152,7 +184,7 @@ export default function FlowPerInhabitantChart({ municipality }: FlowPerInhabita
       </div>
 
       {latest && first && forecast && (
-        <dl className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <dl className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <div>
             <dt className="text-sm text-gray-500 dark:text-gray-400">
               {t("municipality.perInhabitant.latest", { year: latest.year })}
@@ -187,6 +219,19 @@ export default function FlowPerInhabitantChart({ municipality }: FlowPerInhabita
               })}
             </dd>
           </div>
+          <div>
+            <dt className="text-sm text-gray-500 dark:text-gray-400">
+              {t("municipality.perInhabitant.goalFor", { year: GOAL_YEAR })}
+            </dt>
+            <dd className="text-2xl font-semibold text-gray-800 dark:text-white/90">
+              {GOAL_LITERS} {t("municipality.perInhabitant.liters")}
+            </dd>
+            <dd className="text-theme-xs text-gray-500 dark:text-gray-400">
+              {goalDiff > 0
+                ? t("municipality.perInhabitant.aboveGoal", { liters: formatNumber(goalDiff) })
+                : t("municipality.perInhabitant.belowGoal", { liters: formatNumber(-goalDiff) })}
+            </dd>
+          </div>
         </dl>
       )}
 
@@ -206,14 +251,19 @@ export default function FlowPerInhabitantChart({ municipality }: FlowPerInhabita
         <Chart options={options} series={series} type="line" height={300} />
       )}
 
+      <p className="mt-2 text-theme-xs text-gray-500 dark:text-gray-400">
+        {t("municipality.perInhabitant.householdNote", { percent: Math.round(HOUSEHOLD_SHARE * 100) })}
+      </p>
       {estimated.length > 0 && (
-        <p className="mt-2 text-theme-xs text-gray-500 dark:text-gray-400">
+        <p className="text-theme-xs text-gray-500 dark:text-gray-400">
           {t("municipality.perInhabitant.estimated", {
             years: estimated.map((row) => row.year).join(", "),
             populationYear: estimated[0].populationYear,
           })}
         </p>
       )}
+
+      <DescriptionModalButton data={perInhabitantDescription} />
     </div>
   );
 }
