@@ -3,8 +3,8 @@ import { MdElectricBolt } from "react-icons/md";
 import { electricityDataById } from "@/data/electricityData";
 import { getPowerDaily } from "@/APIservices/power";
 import ElectricityLineChart from "@/components/sydvatten/electricity/ElectricityLineChart";
-import ExportMenu from "@/components/exportMenu/ExportMenu";
-import { exportChartPng, toFileName } from "@/utils/chartExport";
+import ChartExportMenu from "@/components/exportMenu/ChartExportMenu";
+import { toFileName } from "@/utils/chartExport";
 import { PLANT_COLORS } from "@/utils/chart";
 import {
   MdTrendingDown,
@@ -322,19 +322,15 @@ export default function ElOverview() {
     usage: point.usage === null ? null : point.usage / 1_000_000,
   }));
 
-  // Sparar diagrammet som bild med vald anläggning och period
-  const exportUsagePng = () => {
-    if (!range) return;
-    const facilityName =
-      facilities.find((facility) => facility.id === selectedFacility)?.name ??
-      "Alla anläggningar";
-    const periodText = `${periodFormat.format(range.from)} – ${periodFormat.format(range.to)}`;
-    return exportChartPng({
-      chartId: USAGE_CHART_ID,
-      title: "Förbrukning över tid",
-      subtitle: `${facilityName} · ${periodText}`,
-      fileName: toFileName("elforbrukning", facilityName, isoDate(range.from), isoDate(range.to)),
-    });
+  // Exporten får med vald anläggning och period
+  const usageFacilityName =
+    facilities.find((facility) => facility.id === selectedFacility)?.name ??
+    "Alla anläggningar";
+  const usageExport = range && {
+    chartId: USAGE_CHART_ID,
+    title: "Förbrukning över tid",
+    subtitle: `${usageFacilityName} · ${periodFormat.format(range.from)} – ${periodFormat.format(range.to)}`,
+    fileName: toFileName("elforbrukning", usageFacilityName, isoDate(range.from), isoDate(range.to)),
   };
 
   const insights: EnergyInsight[] = facilities.map((facility) => {
@@ -496,7 +492,7 @@ export default function ElOverview() {
               ))}
             </select>
 
-            <ExportMenu onExportPng={exportUsagePng} />
+            {usageExport && <ChartExportMenu {...usageExport} />}
           </div>
         </div>
 

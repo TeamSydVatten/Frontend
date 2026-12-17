@@ -986,6 +986,12 @@
       "csv": "CSV",
       "excel": "Excel",
       "pdf": "PDF"
+    },
+    "table": {
+      "date": "Datum",
+      "category": "Kategori",
+      "value": "Värde",
+      "series": "Serie {{number}}"
     }
   },
   "dateRange": {
