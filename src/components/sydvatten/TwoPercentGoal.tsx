@@ -4,6 +4,9 @@ import Chart from "react-apexcharts";
 import { IoArrowDown, IoArrowUp } from "react-icons/io5";
 import fetchAPI from "@/APIservices/APIClient";
 import ComponentCard from "@/components/TailAdminComponents/common/ComponentCard";
+import ChartExportMenu from "@/components/exportMenu/ChartExportMenu";
+
+const CHART_ID = "two-percent-goal";
 
 type Props = {
   /** Året som motsvarar 0 %. Standard 2021 (finns det inte data används första året med data). */
@@ -182,7 +185,7 @@ export default function WaterReductionGoal({
   const options: ApexOptions = useMemo(
     () => ({
       colors: ["#465FFF", "#12B76A", "#F79009"],
-      chart: { fontFamily: "Outfit, sans-serif", type: "line", height: 320, toolbar: { show: false }, zoom: { enabled: false } },
+      chart: { id: CHART_ID, fontFamily: "Outfit, sans-serif", type: "line", height: 320, toolbar: { show: false }, zoom: { enabled: false } },
       stroke: { width: [3, 2, 2], curve: "straight", dashArray: [0, 6, 3] },
       markers: { size: [4, 0, 0] },
       dataLabels: { enabled: false },
@@ -257,6 +260,15 @@ export default function WaterReductionGoal({
             </Kpi>
             </div>
           )}
+
+          <div className="mb-3 flex justify-end">
+            <ChartExportMenu
+              chartId={CHART_ID}
+              title="Utveckling mot tvåprocentsmålet"
+              subtitle="Liter per person och dygn"
+              fileName="tvaprocentsmalet"
+            />
+          </div>
 
           <Chart options={options} series={series} type="line" height={320} />
 

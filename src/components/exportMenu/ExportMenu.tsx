@@ -5,22 +5,19 @@ import { ChevronDownIcon, DownloadIcon } from "@/icons";
 
 type ExportFormat = "png" | "csv" | "excel" | "pdf";
 
+type ExportHandler = () => void | Promise<void>;
+
 interface ExportMenuProps {
-  /** Sparar diagrammet som bild. Saknas den visas PNG som "kommer snart". */
-  onExportPng?: () => void | Promise<void>;
+  /** En funktion per filformat. Format som saknas visas som "kommer snart". */
+  handlers: Partial<Record<ExportFormat, ExportHandler>>;
 }
 
-// PNG fungerar, resten är bara knappar tills vidare
 const FORMATS: ExportFormat[] = ["png", "csv", "excel", "pdf"];
 
 /** Knappen "Exportera" med en meny för att välja filformat. */
-const ExportMenu = ({ onExportPng }: ExportMenuProps) => {
+const ExportMenu = ({ handlers }: ExportMenuProps) => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-
-  const handlers: Partial<Record<ExportFormat, ExportMenuProps["onExportPng"]>> = {
-    png: onExportPng,
-  };
 
   return (
     <div className="relative">
