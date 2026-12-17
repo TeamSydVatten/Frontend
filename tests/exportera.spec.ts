@@ -4,9 +4,9 @@ import { readFile } from 'fs/promises';
 /**
  * Tests for the export button in the charts (issue #21).
  *
- * Every chart has an "Exportera" button with a menu. PNG works and saves the
- * chart with a title and the current choice (period, plant or year). CSV,
- * Excel and PDF are only shown as "Kommer snart" for now.
+ * Every chart has an "Exportera" button with a menu. PNG and PDF save the
+ * chart with a title and the current choice (period, plant or year). CSV and
+ * Excel save the data in the chart as a table.
  *
  * The tests run against the real backend (started by playwright.config.ts),
  * so they check behaviour and file names rather than exact values.
@@ -29,16 +29,22 @@ const exportButtons = (page: Page) =>
 const card = (page: Page, title: string) =>
   page.locator('.rounded-2xl', { has: page.getByRole('heading', { name: title, exact: true }) });
 
-/** Opens the menu on one export button, picks PNG and returns the download */
-async function exportPng(page: Page, button: Locator) {
+/** Opens the menu on one export button, picks a format and returns the download */
+async function exportAs(page: Page, button: Locator, format: string | RegExp) {
   await button.click();
   const download = page.waitForEvent('download');
-  await page.getByRole('menuitem', { name: 'Bild (PNG)' }).click();
+  await page.getByRole('menuitem', { name: format }).click();
   return download;
 }
 
+const exportPng = (page: Page, button: Locator) => exportAs(page, button, 'Bild (PNG)');
+
 /** The first bytes of every PNG file */
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47];
+/** The first bytes of every PDF file ("%PDF") */
+const PDF_SIGNATURE = [0x25, 0x50, 0x44, 0x46];
+/** The first bytes of every .xlsx file, which is a zip file ("PK") */
+const ZIP_SIGNATURE = [0x50, 0x4b, 0x03, 0x04];
 
 /**
  * Test 1: Every chart on Produktionsöversikt has an export button.
@@ -70,21 +76,45 @@ for (const path of ['/vomb', '/ringsjon', '/bolmen', '/analysvy', '/specificMuni
 }
 
 /**
- * Test 3: The menu shows all formats, and only PNG can be picked.
- * Opens the menu on the lake page and checks the four formats.
- * Pass: PNG is enabled, CSV, Excel and PDF are disabled with "Kommer snart".
- * Fail: a format is missing, or a format without a function can be clicked.
+ * Test 3: The menu shows all four formats and every one can be picked.
+ * Pass: PNG, CSV, Excel and PDF are enabled and none says "Kommer snart".
+ * Fail: a format is missing or still disabled.
  */
-test('Menyn visar alla format och bara PNG går att välja', async ({ page }) => {
+test('Menyn visar alla format och alla går att välja', async ({ page }) => {
   await page.goto('/vomb');
   await exportButtons(page).first().click(DATA);
 
-  await expect(page.getByRole('menuitem', { name: 'Bild (PNG)' })).toBeEnabled();
-  for (const format of ['CSV', 'Excel', 'PDF']) {
-    const item = page.getByRole('menuitem', { name: new RegExp(`^${format}`) });
-    await expect(item).toBeDisabled();
-    await expect(item).toContainText('Kommer snart');
+  for (const format of ['Bild (PNG)', 'CSV', 'Excel', 'PDF']) {
+    const item = page.getByRole('menuitem', { name: format, exact: true });
+    await expect(item).toBeEnabled();
   }
+  await expect(page.getByRole('menu')).not.toContainText('Kommer snart');
+});
+
+/**
+ * Test 3b: CSV, Excel and PDF download real files with the same name as the PNG.
+ * Pass: the CSV starts with a "Datum" column and has rows, the Excel file is a
+ * zip (.xlsx) and the PDF starts with "%PDF".
+ * Fail: nothing is downloaded, the CSV is empty, or a file has the wrong format.
+ */
+test('CSV, Excel och PDF laddas ner som riktiga filer', async ({ page }) => {
+  await page.goto('/vomb');
+  const button = exportButtons(page).first();
+  await expect(button).toBeVisible(DATA);
+
+  const csv = await exportAs(page, button, 'CSV');
+  expect(csv.suggestedFilename()).toMatch(/^vomb-.*\.csv$/);
+  const lines = (await readFile(await csv.path(), 'utf-8')).replace(/^\uFEFF/, '').split('\r\n');
+  expect(lines[0]).toMatch(/^Datum;/);
+  expect(lines.length).toBeGreaterThan(1);
+
+  const excel = await exportAs(page, button, 'Excel');
+  expect(excel.suggestedFilename()).toMatch(/^vomb-.*\.xlsx$/);
+  expect([...(await readFile(await excel.path())).subarray(0, 4)]).toEqual(ZIP_SIGNATURE);
+
+  const pdf = await exportAs(page, button, 'PDF');
+  expect(pdf.suggestedFilename()).toMatch(/^vomb-.*\.pdf$/);
+  expect([...(await readFile(await pdf.path())).subarray(0, 4)]).toEqual(PDF_SIGNATURE);
 });
 
 /**
