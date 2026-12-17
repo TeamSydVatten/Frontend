@@ -28,7 +28,7 @@ export default function ClimateGoalsDemo() {
         Visar vad systemet kan presentera när en säker datakälla (t.ex. VA SYD) finns.
       </p>
       <p className="mt-3 text-xs text-red-500 dark:text-red-500">
-            Innehåller endast MOCKDATA, kan inte användas för att dra slutsatser om faktiskt utveckling. Alla platser är påhittade 
+            Innehåller endast MOCKDATA, kan inte användas för att dra slutsatser om faktiskt utveckling.
         </p>
     </div>
   );

@@ -10,18 +10,23 @@ import YearlyElectricityChart from "@/components/sydvatten/electricity/YearlyEle
 import EnergyPerM3Chart from "@/components/sydvatten/EnergyPerM3Chart";
 import { facilityOptions } from "@/utils/facilityOptions";
 import ClimateGoalsDemo from "@/components/sydvatten/ClimateGoalsDemo";
+import WaterConsumptionChart from "@/components/sydvatten/WaterConsumptionChart"
+import { municipalities } from "@/data/municipalities"
+import DescriptionOfData from "@/components/sydvatten/DescriptionOfData"
+
 
 const LAKES = [
   { id: "bolmen", title: "Bolmen",   color: LAKE_COLORS.bolmen },
   { id: "ring",   title: "Ringsjön", color: LAKE_COLORS.ringsjon },
   { id: "vomb",   title: "Vombsjön", color: LAKE_COLORS.vomb },
 ] as const;
-type LakeId = (typeof LAKES)[number]["id"];
 
+type LakeId = (typeof LAKES)[number]["id"];
 
 const SustainabilityPage = () => {
   const [selected, setSelected] = useState<LakeId>("bolmen");
-    const lake = LAKES.find((l) => l.id === selected)!;
+  const [waterMunicipality, setWaterMunicipality] = useState(municipalities[0].name);
+  const lake = LAKES.find((l) => l.id === selected)!;
   return (
     <>
     <div className="nature-background" />
@@ -41,13 +46,29 @@ const SustainabilityPage = () => {
       </ComponentCard>
 
       {/* Vattenanvändning */}
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-1">
 
-        <ComponentCard
-          title="Vattenleverans"
-          desc="Utvecklingen av vattenleverans över tid."
-        >
-          WaterConsumptionChart
+        <ComponentCard title="Vattenförbrukning över tid">
+          <DescriptionOfData description="Visar hur mycket vatten som levererats till vald kommun, i kubikmeter (m³), per dag, månad eller år. 
+          Siffrorna är nettovolymen (inflöde minus utflöde) från Sydvattens flödesmätare. Jämförelsen mot föregående år avser samma period ett år tidigare." />
+
+          <div className="mt-4 mb-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+            <label htmlFor="water-municipality" className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              Välj kommun:
+            </label>
+            <select
+              id="water-municipality"
+              value={waterMunicipality}
+              onChange={(e) => setWaterMunicipality(e.target.value)}
+              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 shadow-sm sm:w-64 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+            >
+              {municipalities.map((m) => (
+                <option key={m.id} value={m.name}>{m.name}</option>
+              ))}
+            </select>
+          </div>
+
+          <WaterConsumptionChart municipality={waterMunicipality} />
         </ComponentCard>
 
         
