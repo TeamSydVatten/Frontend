@@ -19,7 +19,7 @@ export default function ClimateGoalsDemo() {
               <span className="text-gray-500">{g.current} / mål {g.target} {g.unit}</span>
             </div>
             <div className="h-3 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
-              <div className="h-full rounded-full bg-emerald-500" style={{ width: `${pct}%` }} />
+              <div className="h-full rounded-full bg-green-400" style={{ width: `${pct}%` }} />
             </div>
           </div>
         );

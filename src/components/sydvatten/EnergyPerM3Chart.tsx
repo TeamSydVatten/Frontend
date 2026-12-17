@@ -105,7 +105,7 @@ export default function EnergyPerM3Chart({ yearsBack = 5 }: { yearsBack?: number
               seriesName="Energi per m³"
               categories={rows.map((r) => String(r.year))}
               values={rows.map((r) => Number(r.kwhPerM3.toFixed(3)))}
-              colors={rows.map(() => "#34D399")}
+              colors={rows.map(() => "#4ade80")}
               unit="kWh/m³"
               decimals={3}
             />
