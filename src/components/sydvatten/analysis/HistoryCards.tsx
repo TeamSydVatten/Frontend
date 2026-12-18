@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { IoArrowDown, IoArrowUp } from "react-icons/io5";
 import { formatNumber } from "@/utils/production";
 import { fetchPeriodTotal, yearsBack } from "./analysisData";
-import { kpiOptionById } from "./kpiOptions";
+import { kpiOptionById, placeName, sourceKey } from "./kpiOptions";
 import type { AnalysisSelection, KpiId } from "@/types/analysis";
 
 // Index 0 = vald period, 1 = året innan, osv. null = ingen data det året
@@ -35,10 +35,10 @@ function Change({ id, value, previous }: { id: KpiId; value: number | null; prev
 
 export default function HistoryCards({ selection }: { selection: AnalysisSelection }) {
   const { t } = useTranslation();
-  const [result, setResult] = useState<{ key: string; data: Partial<Record<KpiId, YearValues>> } | null>(null);
+  const [result, setResult] = useState<{ key: string; data: Record<string, YearValues> } | null>(null);
 
-  const sources = selection.sources.filter((id): id is KpiId => id !== null);
-  const sourcesKey = sources.join(",");
+  const sources = selection.sources.filter((source) => source !== null);
+  const sourcesKey = sources.map(sourceKey).join(",");
   const { from, to } = selection.period;
   const { enabled, years } = selection.historical;
   // Året innan behövs alltid för procenten, fler år bara om historiken är på
@@ -47,20 +47,23 @@ export default function HistoryCards({ selection }: { selection: AnalysisSelecti
 
   useEffect(() => {
     let cancelled = false;
-    const ids = (sourcesKey ? sourcesKey.split(",") : []) as KpiId[];
+    const keys = sourcesKey ? sourcesKey.split(",") : [];
 
     Promise.all(
-      ids.map((id) =>
-        Promise.all(
+      keys.map((key) => {
+        const [kpi, place] = key.split(":");
+        return Promise.all(
           Array.from({ length: yearCount + 1 }, (_, n) =>
-            fetchPeriodTotal(id, yearsBack(from, n), yearsBack(to, n)).catch(() => null),
+            fetchPeriodTotal({ kpi: kpi as KpiId, place }, yearsBack(from, n), yearsBack(to, n)).catch(
+              () => null,
+            ),
           ),
-        ),
-      ),
+        );
+      }),
     ).then((values) => {
       if (cancelled) return;
-      const data: Partial<Record<KpiId, YearValues>> = {};
-      ids.forEach((id, i) => (data[id] = values[i]));
+      const data: Record<string, YearValues> = {};
+      keys.forEach((key, i) => (data[key] = values[i]));
       setResult({ key: `${sourcesKey}|${from}|${to}|${yearCount}`, data });
     });
 
@@ -85,19 +88,20 @@ export default function HistoryCards({ selection }: { selection: AnalysisSelecti
     <div
       className={`grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 ${loading ? "opacity-60" : ""}`}
     >
-      {sources.map((id) => {
+      {sources.map((source) => {
+        const id = source.kpi;
         const option = kpiOptionById[id];
-        const values = data[id] ?? [];
+        const values = data[sourceKey(source)] ?? [];
         const current = values[0] ?? null;
 
         return (
           <div
-            key={id}
+            key={sourceKey(source)}
             className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/3"
           >
             <div className="mb-2 flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
               <span className="text-lg">{option.icon}</span>
-              {t(option.labelKey)}
+              {t(option.labelKey)}, {placeName(t, id, source.place)}
             </div>
 
             {current === null ? (

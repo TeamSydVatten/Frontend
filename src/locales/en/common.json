@@ -910,6 +910,12 @@
       "description": "Välj upp till {max} datakällor att jämföra.",
       "sourceLabel": "Datakälla {position}",
       "noneSelected": "Ingen vald",
+      "placeLabel": "Plats för datakälla {position}",
+      "all": {
+        "electricity": "Alla anläggningar",
+        "waterProduction": "Alla verk",
+        "population": "Alla kommuner"
+      },
       "period": "Tidsperiod",
       "periodPlaceholder": "Välj start- och slutdatum",
       "historical": "Historisk jämförelse",

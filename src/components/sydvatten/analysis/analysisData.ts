@@ -1,9 +1,10 @@
 import fetchAPI from "@/APIservices/APIClient";
-import { getPowerDaily } from "@/APIservices/power";
+import { POWER_LOCATIONS, getPowerDaily } from "@/APIservices/power";
 import { PLANTS, getDailyProduction, getPopulation } from "@/APIservices/sydvatten";
 import { municipalities } from "@/data/municipalities";
 import { monthlyProduction, totalPopulationFor } from "@/utils/production";
-import type { KpiId, MonthlyValues } from "@/types/analysis";
+import { ALL_PLACES } from "./kpiOptions";
+import type { AnalysisSource, MonthlyValues } from "@/types/analysis";
 
 // Alla månader mellan två datum, t.ex. ["2025-01", "2025-02", ...]
 export function monthsBetween(from: string, to: string) {
@@ -54,33 +55,40 @@ function perMonth(
   return averages;
 }
 
-export async function fetchMonthly(kpi: KpiId, from: string, to: string): Promise<MonthlyValues> {
+export async function fetchMonthly(
+  { kpi, place }: AnalysisSource,
+  from: string,
+  to: string,
+): Promise<MonthlyValues> {
+  // En plats, eller alla om "Alla" är valt
+  const only = (names: string[]) => (place === ALL_PLACES ? names : [place]);
+
   if (kpi === "electricity") {
-    const res = await getPowerDaily(from, to);
+    const res = await getPowerDaily(from, to, only(POWER_LOCATIONS));
     return perMonth(res.data.map((r) => ({ date: r.timestamp, value: r.usage })), from, to, "sum");
   }
 
   if (kpi === "waterProduction") {
-    const perPlant = await Promise.all(PLANTS.map((plant) => getDailyProduction(plant, from, to)));
+    const perPlant = await Promise.all(only(PLANTS).map((plant) => getDailyProduction(plant, from, to)));
     const result: MonthlyValues = {};
     for (const row of monthlyProduction(perPlant.flat())) result[row.month] = row.m3;
     return result;
   }
 
-  // Nederbörd och nivå tar vi från Bolmen, det är den största råvattenkällan
+  // Nederbörd och nivå finns bara per sjö
   if (kpi === "precipitation") {
-    const res = await fetchAPI.getPrecipitation("bolmen");
+    const res = await fetchAPI.getPrecipitation(place);
     return perMonth(res.data.map((r) => ({ date: r.timestamp, value: r.precipitation })), from, to, "sum");
   }
 
   if (kpi === "waterLevel") {
-    const res = await fetchAPI.getLakeLevel("bolmen");
+    const res = await fetchAPI.getLakeLevel(place);
     return perMonth(res.data.map((r) => ({ date: r.date, value: r.water_level })), from, to, "avg");
   }
 
   // Befolkning finns bara per år, så samma värde för alla månader det året
   const rows = await getPopulation();
-  const names = municipalities.map((m) => m.name);
+  const names = only(municipalities.map((m) => m.name));
   const result: MonthlyValues = {};
   for (const month of monthsBetween(from, to)) {
     result[month] = totalPopulationFor(rows, names, Number(month.slice(0, 4)));
@@ -90,12 +98,16 @@ export async function fetchMonthly(kpi: KpiId, from: string, to: string): Promis
 
 // Ett värde för hela perioden. null om någon månad saknar data,
 // annars ser ett halvt år ut som en minskning.
-export async function fetchPeriodTotal(kpi: KpiId, from: string, to: string): Promise<number | null> {
-  const monthly = await fetchMonthly(kpi, from, to);
+export async function fetchPeriodTotal(
+  source: AnalysisSource,
+  from: string,
+  to: string,
+): Promise<number | null> {
+  const monthly = await fetchMonthly(source, from, to);
   const months = monthsBetween(from, to);
   if (months.some((month) => monthly[month] === undefined)) return null;
 
   const sum = months.reduce((total, month) => total + monthly[month], 0);
   // Nivå och befolkning går inte att summera, där blir det ett medel
-  return kpi === "waterLevel" || kpi === "population" ? sum / months.length : sum;
+  return source.kpi === "waterLevel" || source.kpi === "population" ? sum / months.length : sum;
 }

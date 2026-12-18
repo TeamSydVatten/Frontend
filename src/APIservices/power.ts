@@ -21,12 +21,16 @@ interface DailyPowerSum {
 }
 
 /**
- * Elförbrukning per dygn (kWh) för alla anläggningar i perioden.
+ * Elförbrukning per dygn (kWh) för anläggningarna i perioden, alla om inget annat anges.
  * En rad per anläggning och dygn, i samma form som sidorna redan använder.
  */
-export async function getPowerDaily(fromDate: string, toDate: string): Promise<{ data: PowerRow[] }> {
+export async function getPowerDaily(
+  fromDate: string,
+  toDate: string,
+  locations: string[] = POWER_LOCATIONS,
+): Promise<{ data: PowerRow[] }> {
   const perLocation = await Promise.all(
-    POWER_LOCATIONS.map(async (location) => {
+    locations.map(async (location) => {
       const response = await fetchAPI.getPowerDailySum(location, fromDate, toDate);
       return (response.data as unknown as DailyPowerSum[]).map((row) => ({
         location,

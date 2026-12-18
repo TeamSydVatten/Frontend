@@ -27,6 +27,11 @@ function sourceSelect(page: Page, position: number) {
   return page.getByLabel(`Datakälla ${position}`, { exact: true });
 }
 
+// The place dropdown under source number `position`, e.g. which lake.
+function placeSelect(page: Page, position: number) {
+  return page.getByLabel(`Plats för datakälla ${position}`, { exact: true });
+}
+
 // The visible text in the box: "<position>. <source>" and the unit below it.
 // It is the box's second <span>, after the icon. The box itself also contains
 // every <option>, so its full text cannot be used.
@@ -56,22 +61,41 @@ test('KPI-väljaren visar fem datakällor med förvalda val', async ({ page }) =
 });
 
 /**
- * Test 2: The same data source cannot be chosen twice.
- * Checks that a source chosen in box 1 is disabled in box 5, and that it can
- * be chosen again once box 1 is cleared.
- * Pass: taken sources are disabled in the other boxes, and freed ones are
- * enabled again.
- * Fail: the same source can be chosen in two boxes, or a cleared source stays
- * disabled.
+ * Test 2: The same source and place cannot be chosen twice.
+ * Chooses water level in box 5, which gets the first free lake since box 4
+ * already has Bolmen. Checks that Bolmen is disabled in box 5, and that it is
+ * enabled again once box 4 is cleared.
+ * Pass: the same lake cannot be chosen in two boxes, but another lake can.
+ * Fail: the same source and place can be chosen twice, or a cleared place
+ * stays disabled.
  */
-test('samma datakälla kan inte väljas i två rutor', async ({ page }) => {
-  const electricityInBox5 = sourceSelect(page, 5).locator('option[value="electricity"]');
+test('samma datakälla och plats kan inte väljas i två rutor', async ({ page }) => {
+  await sourceSelect(page, 5).selectOption('waterLevel');
 
-  await expect(electricityInBox5).toBeDisabled();
+  await expect(placeSelect(page, 5)).toHaveValue('vomb');
+  const bolmenInBox5 = placeSelect(page, 5).locator('option[value="bolmen"]');
+  await expect(bolmenInBox5).toBeDisabled();
 
-  await sourceSelect(page, 1).selectOption('');
+  await sourceSelect(page, 4).selectOption('');
 
-  await expect(electricityInBox5).toBeEnabled();
+  await expect(bolmenInBox5).toBeEnabled();
+});
+
+/**
+ * Test 2b: The place can be changed for a source.
+ * Changes water level in box 4 from Bolmen to Ringsjön.
+ * Pass: the place dropdown shows Ringsjön and the chart legend follows.
+ * Fail: the place is not stored, or the chart still shows Bolmen.
+ */
+test('platsen för en datakälla kan bytas', async ({ page }) => {
+  await expect(placeSelect(page, 4)).toHaveValue('bolmen');
+
+  await placeSelect(page, 4).selectOption('ring');
+
+  await expect(placeSelect(page, 4)).toHaveValue('ring');
+  await expect(page.locator('#apexchartsanalysis-chart .apexcharts-legend')).toContainText(
+    'Vattennivå, Ringsjön (m)',
+  );
 });
 
 /**
