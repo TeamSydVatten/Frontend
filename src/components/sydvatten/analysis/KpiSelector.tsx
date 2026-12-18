@@ -3,8 +3,8 @@ import { useTranslation } from "react-i18next";
 import { IoBarChart } from "react-icons/io5";
 import DataSourceSelect from "./DataSourceSelect";
 import PeriodSelector from "./PeriodSelector";
-import { MAX_SOURCES } from "./kpiOptions";
-import type { AnalysisSelection, KpiId } from "@/types/analysis";
+import { MAX_SOURCES, sourceKey } from "./kpiOptions";
+import type { AnalysisSelection, AnalysisSource } from "@/types/analysis";
 
 interface KpiSelectorProps {
   value: AnalysisSelection;
@@ -15,11 +15,13 @@ interface KpiSelectorProps {
 const KpiSelector: React.FC<KpiSelectorProps> = ({ value, onChange }) => {
   const { t } = useTranslation();
 
-  const takenIds = value.sources.filter((id): id is KpiId => id !== null);
+  // Valda källor i de andra rutorna, så samma sjö inte kan väljas två gånger
+  const takenKeys = (index: number) =>
+    value.sources.flatMap((source, i) => (source && i !== index ? [sourceKey(source)] : []));
 
-  const setSource = (index: number, id: KpiId | null) => {
+  const setSource = (index: number, source: AnalysisSource | null) => {
     const sources = [...value.sources];
-    sources[index] = id;
+    sources[index] = source;
     onChange({ ...value, sources });
   };
 
@@ -60,8 +62,8 @@ const KpiSelector: React.FC<KpiSelectorProps> = ({ value, onChange }) => {
                 key={index}
                 position={index + 1}
                 value={source}
-                takenIds={takenIds}
-                onChange={(id) => setSource(index, id)}
+                takenKeys={takenKeys(index)}
+                onChange={(source) => setSource(index, source)}
               />
             ))}
           </div>

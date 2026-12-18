@@ -12,10 +12,10 @@ import { test, expect, type Page } from '@playwright/test';
  */
 
 const DEFAULT_SERIES = [
-  'Elförbrukning (kWh)',
-  'Vattenproduktion (m³)',
-  'Nederbörd (mm)',
-  'Vattennivå (m)',
+  'Elförbrukning, Alla anläggningar (kWh)',
+  'Vattenproduktion, Alla verk (m³)',
+  'Nederbörd, Bolmen (mm)',
+  'Vattennivå, Bolmen (m)',
 ];
 
 const chart = (page: Page) => page.locator('#apexchartsanalysis-chart');
@@ -49,7 +49,7 @@ test('en ny datakälla läggs till i diagrammet', async ({ page }) => {
 
   const legend = chart(page).locator('.apexcharts-legend-text');
   await expect(legend).toHaveCount(5);
-  await expect(legend.last()).toHaveText('Befolkning (invånare)');
+  await expect(legend.last()).toHaveText('Befolkning, Alla kommuner (invånare)');
 });
 
 /**

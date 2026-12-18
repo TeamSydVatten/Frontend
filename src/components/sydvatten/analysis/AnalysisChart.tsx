@@ -6,20 +6,15 @@ import Button from "@/components/ui/button/Button";
 import { BASE_OPTIONS } from "@/utils/chart";
 import { formatMonth, formatNumber } from "@/utils/production";
 import { fetchMonthly, monthsBetween } from "./analysisData";
-import { kpiOptionById } from "./kpiOptions";
-import type { AnalysisSelection, KpiId, MonthlyValues } from "@/types/analysis";
+import { kpiOptionById, placeName, sourceKey } from "./kpiOptions";
+import type { AnalysisSelection, AnalysisSource, KpiId, MonthlyValues } from "@/types/analysis";
 import ChartExportMenu from "@/components/exportMenu/ChartExportMenu";
 import { toFileName } from "@/utils/chartExport";
 
 const CHART_ID = "analysis-chart";
 
-const COLORS: Record<KpiId, string> = {
-  electricity: "#465fff",
-  waterProduction: "#f79009",
-  precipitation: "#36bffa",
-  waterLevel: "#7a5af8",
-  population: "#12b76a",
-};
+// En färg per ruta, så två sjöar med samma källa inte får samma färg
+const COLORS = ["#465fff", "#f79009", "#36bffa", "#7a5af8", "#12b76a"];
 
 type ChartType = "line" | "bar" | "area";
 const CHART_TYPES: ChartType[] = ["line", "bar", "area"];
@@ -27,29 +22,32 @@ const CHART_TYPES: ChartType[] = ["line", "bar", "area"];
 export default function AnalysisChart({ selection }: { selection: AnalysisSelection }) {
   const { t } = useTranslation();
   const [chartType, setChartType] = useState<ChartType>("line");
-  const [result, setResult] = useState<{ key: string; data: Partial<Record<KpiId, MonthlyValues>> } | null>(null);
+  const [result, setResult] = useState<{ key: string; data: Record<string, MonthlyValues> } | null>(null);
 
-  const sources = selection.sources.filter((id): id is KpiId => id !== null);
-  const sourcesKey = sources.join(",");
+  // Rutans nummer behövs för färgen, även om rutan före är tom
+  const slots = selection.sources.flatMap((source, slot) => (source ? [{ source, slot }] : []));
+  const sources = slots.map(({ source }) => source);
+  const sourcesKey = sources.map(sourceKey).join(",");
   const { from, to } = selection.period;
   const key = `${sourcesKey}|${from}|${to}`;
 
   useEffect(() => {
     let cancelled = false;
-    const ids = (sourcesKey ? sourcesKey.split(",") : []) as KpiId[];
+    const keys = sourcesKey ? sourcesKey.split(",") : [];
 
     // Saknas data för en källa visas den bara tom, resten av diagrammet funkar ändå
     Promise.all(
-      ids.map((id) =>
-        fetchMonthly(id, from, to).catch((err) => {
-          console.error(`Kunde inte hämta ${id}:`, err);
+      keys.map((key) => {
+        const [kpi, place] = key.split(":");
+        return fetchMonthly({ kpi: kpi as KpiId, place }, from, to).catch((err) => {
+          console.error(`Kunde inte hämta ${key}:`, err);
           return {};
-        }),
-      ),
+        });
+      }),
     ).then((values) => {
       if (cancelled) return;
-      const data: Partial<Record<KpiId, MonthlyValues>> = {};
-      ids.forEach((id, i) => (data[id] = values[i]));
+      const data: Record<string, MonthlyValues> = {};
+      keys.forEach((key, i) => (data[key] = values[i]));
       setResult({ key: `${sourcesKey}|${from}|${to}`, data });
     });
 
@@ -62,19 +60,21 @@ export default function AnalysisChart({ selection }: { selection: AnalysisSelect
   const data = result?.data ?? {};
   const months = monthsBetween(from, to);
 
-  const seriesName = (id: KpiId) => `${t(kpiOptionById[id].labelKey)} (${kpiOptionById[id].unit})`;
+  const label = (source: AnalysisSource) =>
+    `${t(kpiOptionById[source.kpi].labelKey)}, ${placeName(t, source.kpi, source.place)}`;
+  const seriesName = (source: AnalysisSource) => `${label(source)} (${kpiOptionById[source.kpi].unit})`;
   // Vattennivån ändras bara några cm, så den behöver decimaler
   const decimals = (id: KpiId) => (id === "waterLevel" ? 2 : 0);
 
-  const series = sources.map((id) => ({
-    name: seriesName(id),
-    data: months.map((month) => data[id]?.[month] ?? null),
+  const series = sources.map((source) => ({
+    name: seriesName(source),
+    data: months.map((month) => data[sourceKey(source)]?.[month] ?? null),
   }));
 
   const options: ApexOptions = {
     ...BASE_OPTIONS,
     chart: { ...BASE_OPTIONS.chart, id: CHART_ID },
-    colors: sources.map((id) => COLORS[id]),
+    colors: slots.map(({ slot }) => COLORS[slot]),
     stroke: { curve: "smooth", width: chartType === "bar" ? 0 : 2 },
     fill: chartType === "area" ? { type: "gradient", gradient: { opacityFrom: 0.4, opacityTo: 0 } } : { opacity: 1 },
     xaxis: {
@@ -83,11 +83,11 @@ export default function AnalysisChart({ selection }: { selection: AnalysisSelect
       labels: { rotate: -45 },
     },
     // Varannan axel till vänster och höger, eftersom enheterna är så olika
-    yaxis: sources.map((id, i) => ({
-      seriesName: seriesName(id),
+    yaxis: sources.map((source, i) => ({
+      seriesName: seriesName(source),
       opposite: i % 2 === 1,
-      title: { text: kpiOptionById[id].unit },
-      labels: { formatter: (value: number) => formatNumber(value, decimals(id) === 2 ? 1 : 0) },
+      title: { text: kpiOptionById[source.kpi].unit },
+      labels: { formatter: (value: number) => formatNumber(value, decimals(source.kpi) === 2 ? 1 : 0) },
     })),
     tooltip: {
       // Apex kraschar för staplar om shared är på utan intersect: false
@@ -95,8 +95,8 @@ export default function AnalysisChart({ selection }: { selection: AnalysisSelect
       intersect: false,
       y: {
         formatter: (value, opts) => {
-          const id = sources[opts?.seriesIndex ?? 0];
-          return `${formatNumber(value, decimals(id))} ${kpiOptionById[id].unit}`;
+          const { kpi } = sources[opts?.seriesIndex ?? 0];
+          return `${formatNumber(value, decimals(kpi))} ${kpiOptionById[kpi].unit}`;
         },
       },
     },
@@ -124,7 +124,7 @@ export default function AnalysisChart({ selection }: { selection: AnalysisSelect
             <ChartExportMenu
               chartId={CHART_ID}
               title={t("analysis.chart.title")}
-              subtitle={`${sources.map((id) => t(kpiOptionById[id].labelKey)).join(", ")} · ${formatMonth(from)} – ${formatMonth(to)}`}
+              subtitle={`${sources.map(label).join(" / ")} · ${formatMonth(from)} – ${formatMonth(to)}`}
               fileName={toFileName("analys", from, to)}
             />
           )}
