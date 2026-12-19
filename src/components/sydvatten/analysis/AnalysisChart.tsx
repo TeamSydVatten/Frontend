@@ -28,6 +28,8 @@ export default function AnalysisChart({ selection }: { selection: AnalysisSelect
   const slots = selection.sources.flatMap((source, slot) => (source ? [{ source, slot }] : []));
   const sources = slots.map(({ source }) => source);
   const sourcesKey = sources.map(sourceKey).join(",");
+  // Varje källa en gång, i den ordning de är valda
+  const kpis = [...new Set(sources.map((source) => source.kpi))];
   const { from, to } = selection.period;
   const key = `${sourcesKey}|${from}|${to}`;
 
@@ -82,12 +84,15 @@ export default function AnalysisChart({ selection }: { selection: AnalysisSelect
       tickAmount: 12,
       labels: { rotate: -45 },
     },
-    // Varannan axel till vänster och höger, eftersom enheterna är så olika
-    yaxis: sources.map((source, i) => ({
-      seriesName: seriesName(source),
+    // En axel per källa, så t.ex. två elförbrukningar delar axel och går att jämföra.
+    // Varannan axel till vänster och höger, eftersom enheterna är så olika.
+    yaxis: kpis.map((kpi, i) => ({
+      seriesName: sources.filter((source) => source.kpi === kpi).map(seriesName),
       opposite: i % 2 === 1,
-      title: { text: kpiOptionById[source.kpi].unit },
-      labels: { formatter: (value: number) => formatNumber(value, decimals(source.kpi) === 2 ? 1 : 0) },
+      // Staplar ska börja på 0, annars ser små skillnader jättestora ut
+      min: chartType === "bar" ? 0 : undefined,
+      title: { text: kpiOptionById[kpi].unit },
+      labels: { formatter: (value: number) => formatNumber(value, decimals(kpi) === 2 ? 1 : 0) },
     })),
     tooltip: {
       // Apex kraschar för staplar om shared är på utan intersect: false
