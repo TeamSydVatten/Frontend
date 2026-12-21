@@ -12,6 +12,8 @@ import type { NavItem } from "@/types/navigation";
 import { ThemeToggleButton } from "@/components/TailAdminComponents/common/ThemeToggleButton";
 import logoDark from "@/components/ui/sydvatten_svart_transparent.png";
 import logoLight from "@/components/ui/sydvatten_vit_transparent.png";
+import onlyLogoWhite from "@/components/ui/sydvatten_svart_logo.png";
+
 import { Menu } from "lucide-react";
 const othersItems: NavItem[] = [
 ];
@@ -271,7 +273,7 @@ const AppSidebar: React.FC = () => {
               <img
                 className="hidden dark:block"
                 src={logoLight}
-                alt="S"
+                alt={onlyLogoWhite}
                 width={150}
                 height={40}
               />
@@ -335,12 +337,14 @@ const AppSidebar: React.FC = () => {
       <div
         className={cn(
           "mt-auto flex items-center justify-center border-t border-gray-200 py-4 dark:border-gray-800",
-          isExpanded ? "flex-row gap-6" : "flex-col gap-2"
+          isExpanded || isHovered
+          ? "flex-row gap-6"
+          : "flex-col gap-2"
         )}
       >
         <div className="flex flex-col items-center gap-1">
           <ThemeToggleButton />
-          {isExpanded && (
+          {isExpanded &&  (
             <span className="text-xs text-gray-500 dark:text-gray-400">
               Mörkerläge
             </span>
@@ -351,7 +355,7 @@ const AppSidebar: React.FC = () => {
           <button
             onClick={toggleSidebar}
             title="Visa eller dölj sidomenyn"
-            aria-pressed={isExpanded}
+            aria-pressed={isExpanded || isHovered}
             className={cn(
               "flex h-10 w-10 items-center justify-center rounded-lg border transition-colors",
               isExpanded
