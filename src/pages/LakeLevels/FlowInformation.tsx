@@ -1,5 +1,5 @@
 import ComponentCard from "@/components/TailAdminComponents/common/ComponentCard"
-
+import LevelWarning from "@/components/sydvatten/FlowWarning";
 
 const REGULATION_STATIONS = [
   { lake: "Vombsjön", station: "Högsmölla", river: "Kävlingeån", unit: "m³/s" },
@@ -10,14 +10,21 @@ const FlowInformation = () => {
     <ComponentCard
       title="Information om regleringsflöden"
       desc="Mätstationer som är relevanta för reglering av sjönivåerna."
-    >
+    > 
+      
+      <LevelWarning
+          lake={"Exempelmätare"}
+          level={1.4}
+          warningLevel={1.5}
+          criticalLevel={1.3}
+        />
       <div className="space-y-4 text-sm text-gray-600 dark:text-gray-400">
         <p>
           I framtiden är det möjligt att integrera regleringsflöden från SMHI,
           så att flöden vid reglerande mätstationer kan visas tillsammans med
           sjönivåer, temperatur och nederbörd.
         </p>
-
+        
         <div className="overflow-x-auto">
           <table className="w-full text-left">
             <thead>
