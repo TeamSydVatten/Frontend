@@ -24,6 +24,7 @@ import DescriptionModalButton from "@/components/descriptionModal/DescriptionMod
 import { compareProductionPerYearDescription, productionDescription } from "@/data/descriptionData";
 import { ChartPieDonutText } from "@/components/sydvatten/ExampleBarChart";
 import EnergyEfficiency from "@/components/sydvatten/EnergyEffieciency";
+import ChemicalConsumption from "@/components/sydvatten/ChemicalConsumption";
 
 // Per invånare räknas bara hushållens del av vattnet
 const HOUSEHOLD_NOTE = `räknat på ${Math.round(HOUSEHOLD_SHARE * 100)} % (hushållens andel).`;
@@ -189,9 +190,9 @@ export default function ProductionDelivery() {
 
         </div>
       </div>
-      <ComponentCard title="Kemikalieförbrukning per producerad kubik vatten" desc=" Visa kostnader och kemikalieförbrukning per producerad vattenmängd där tillförlitliga data finns.">
-          fint stapeldiagram med mockdata
-        </ComponentCard>
+      
+          <ChemicalConsumption monthly={monthly} />
+      
     </div>
   );
 }
