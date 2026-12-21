@@ -12,7 +12,7 @@ import type { NavItem } from "@/types/navigation";
 import { ThemeToggleButton } from "@/components/TailAdminComponents/common/ThemeToggleButton";
 import logoDark from "@/components/ui/sydvatten_svart_transparent.png";
 import logoLight from "@/components/ui/sydvatten_vit_transparent.png";
-
+import { Menu } from "lucide-react";
 const othersItems: NavItem[] = [
 ];
 
@@ -94,7 +94,7 @@ const AppSidebar: React.FC = () => {
       return { type: menuType, index };
     });
   };
-
+  const { toggleSidebar } = useSidebar();
   const renderMenuItems = (items: NavItem[], menuType: "main" | "others") => (
     <ul className="flex flex-col gap-1">
       {items.map((nav, index) => (
@@ -264,14 +264,14 @@ const AppSidebar: React.FC = () => {
               <img
                 className="dark:hidden"
                 src={logoDark}
-                alt="Logo"
+                alt="S"
                 width={150}
                 height={40}
               />
               <img
                 className="hidden dark:block"
                 src={logoLight}
-                alt="Logo"
+                alt="S"
                 width={150}
                 height={40}
               />
@@ -279,7 +279,7 @@ const AppSidebar: React.FC = () => {
           ) : (
             <img
               src="/images/logo/logo-icon.svg"
-              alt="Logo"
+              alt=" "
               width={32}
               height={32}
             />
@@ -332,9 +332,41 @@ const AppSidebar: React.FC = () => {
         {isExpanded || isHovered || isMobileOpen ? null : null}
         
       </div>
-      <div className="mt-auto border-t border-gray-200 py-4 dark:border-gray-800">
-        <ThemeToggleButton />
-        
+      <div
+        className={cn(
+          "mt-auto flex items-center justify-center border-t border-gray-200 py-4 dark:border-gray-800",
+          isExpanded ? "flex-row gap-6" : "flex-col gap-2"
+        )}
+      >
+        <div className="flex flex-col items-center gap-1">
+          <ThemeToggleButton />
+          {isExpanded && (
+            <span className="text-xs text-gray-500 dark:text-gray-400">
+              Mörkerläge
+            </span>
+          )}
+        </div>
+
+        <div className="flex flex-col items-center gap-1">
+          <button
+            onClick={toggleSidebar}
+            title="Visa eller dölj sidomenyn"
+            aria-pressed={isExpanded}
+            className={cn(
+              "flex h-10 w-10 items-center justify-center rounded-lg border transition-colors",
+              isExpanded
+                ? "border-green-600 bg-green-50 text-green-700 dark:border-green-500 dark:bg-green-950/40 dark:text-green-400"
+                : "border-gray-200 text-gray-500 hover:border-green-500 hover:text-green-700 dark:border-gray-700 dark:text-gray-400"
+            )}
+          >
+            <Menu size={22} />
+          </button>
+          {isExpanded && (
+            <span className="text-xs text-gray-500 dark:text-gray-400">
+              Visa/dölj meny
+            </span>
+          )}
+        </div>
       </div>
     </aside>
   );
