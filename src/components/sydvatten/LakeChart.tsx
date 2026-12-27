@@ -1,9 +1,10 @@
 import { useMemo, useState } from "react";
 import type { ApexOptions } from "apexcharts";
 import Chart from "react-apexcharts";
+import { useTranslation } from "react-i18next";
 import DateRangePicker from "@/components/sydvatten/DateRangePicker";
 import type { DateRangeValue } from "@/types/dateRange";
-import type { ChartPoint, HistoryRow, LakeSeries } from "@/types/lake";
+import type {HistoryRow, LakeSeries} from "@/types/lake";
 import DescriptionModalButton from "../descriptionModal/DescriptionModalButton";
 import { lakeDataDescription } from "@/data/descriptionData";
 import { Waves, History } from "lucide-react";
@@ -11,7 +12,18 @@ import ChartExportMenu from "@/components/exportMenu/ChartExportMenu";
 import { formatPeriod, toFileName } from "@/utils/chartExport";
 import { isoDate } from "@/hooks/useLatestPowerDate";
 
+type PlotPoint = {
+  x: number;
+  y: number | null;
+};
+
+type PlotSeries = Omit<LakeSeries, "data"> & {
+  data: PlotPoint[]; 
+  dashed?: boolean;
+};
+
 interface LakeChartProps {
+  averages?: {level: PlotPoint[]; rain: PlotPoint[];};// femårsmedel (tom/utelämnad = ingen medel)
   title?: string;                       // standard "Vattennivåer"
   subtitle?: string;                    // t.ex. "Bolmen"
   series: LakeSeries[];                 // huvuddiagrammet
@@ -54,7 +66,7 @@ function ChartCore({
   chartId, series, compact = false, leftLabel, rightLabel, leftMin, rightMin,
   height, legend, dateFormat,
 }: {
-  chartId?: string; series: LakeSeries[]; compact?: boolean;
+  chartId?: string; series: PlotSeries[]; compact?: boolean;
   leftLabel?: string; rightLabel?: string; leftMin?: number; rightMin?: number;
   height?: number; legend?: boolean; dateFormat?: string;
 }) {
@@ -68,33 +80,37 @@ function ChartCore({
   );
 
   const options: ApexOptions = useMemo(() => {
-    const axisOf = (s: LakeSeries) => s.axis ?? "left";
-    const firstLeft = series.find((s) => axisOf(s) === "left")?.name;
-    const firstRight = series.find((s) => axisOf(s) === "right")?.name;
-    const firstTemperature = series.find((s) => axisOf(s) === "temperature")?.name;
+    // Hitta alla axlar som används i serierna (vänster, höger, temperatur)
+    const axisOf = (s: PlotSeries) => s.axis ?? "left";
 
-    // Första serien på varje axel äger axeln, övriga delar den
-    const yaxis: YAxis[] = series.map((s) => {
-      const isRight = axisOf(s) === "right";
-      const isTemperature = axisOf(s) === "temperature";
-      const owner = isTemperature ? firstTemperature : isRight ? firstRight : firstLeft;
-      const isOwner = owner === s.name;
-      const min = isTemperature ? undefined : isRight ? rightMin : leftMin;
+    const axes = [...new Set(series.map(axisOf))];
+
+    const yaxis: YAxis[] = axes.map((key) => {
+      const group = series.filter((s) => axisOf(s) === key);
+      const s = group[0];
+      const isRight = key === "right";
+      const isTemperature = key === "temperature";
+      const min = isTemperature? undefined: isRight? rightMin : leftMin;
       const unit = s.unit ? ` ${s.unit}` : "";
       const decimals = isRight ? 0 : 1;
 
       const axis: YAxis = {
         opposite: isRight || isTemperature,
-        show: isOwner,
+        seriesName: group.map((item) => item.name),
         labels: {
           formatter: (v: number) =>
-            typeof v === "number" && Number.isFinite(v) ? `${v.toFixed(decimals)}${unit}` : "",
-          style: { colors: ["#6B7280"] },
-        },
+          typeof v === "number" && Number.isFinite(v)
+          ? `${v.toFixed(decimals)}${unit}`
+          : "",
+          style: {
+            colors: ["#6B7280"],
+          },
+       },
       };
-      if (owner) axis.seriesName = owner;
-      if (min !== undefined) axis.min = min;
-      return axis;
+
+    if (min !== undefined) axis.min = min;
+
+    return axis;
     });
 
     return {
@@ -107,7 +123,7 @@ function ChartCore({
         animations: { enabled: !compact },
       },
       legend: { show: legend ?? !compact, position: "top", horizontalAlign: "left" },
-      stroke: { curve: "smooth", width: series.map((s) => (s.type === "bar" ? 0 : 2)) },
+      stroke: { curve: "smooth", dashArray: series.map((s) => s.dashed ? 6 : 0), width: series.map((s) => (s.type === "bar" ? 0 : 2)) },
       fill: {
         type: series.map((s) => (s.type === "area" ? "gradient" : "solid")),
         opacity: series.map((s) => (s.type === "bar" ? 0.45 : 1)),
@@ -152,12 +168,12 @@ function ChartCore({
           const rows = series
             .map((s, i) => {
               // Närmaste punkt samma dag (om det finns flera per dag)
-              let best: ChartPoint | undefined;
+              let best: PlotPoint | undefined;
               for (const p of s.data) {
                 if (dayKey(p.x) !== day) continue;
                 if (!best || Math.abs(p.x - hoveredX) < Math.abs(best.x - hoveredX)) best = p;
               }
-              if (!best || !Number.isFinite(best.y)) return "";
+              if (!best || best.y === null ||!Number.isFinite(best.y)) return "";
               const color = s.color ?? DEFAULT_COLORS[i % DEFAULT_COLORS.length];
               const value = best.y.toLocaleString("sv-SE", { maximumFractionDigits: 2 });
               const unit = s.unit ? ` ${s.unit}` : "";
@@ -194,9 +210,46 @@ function ChartCore({
 /* ---------- huvudkomponenten ---------- */
 
 export default function LakeChart({
-  title = "Översikt", subtitle, series, history = [],
+  averages, title = "Översikt", subtitle, series, history = [],
   range, onRangeChange, minDate, maxDate, leftLabel, rightLabel, leftMin, rightMin, loading, error,
 }: LakeChartProps) {
+  const { t } = useTranslation();
+  // Femårsmedel visas som en egen knapp, men kan döljas
+  const [showLevel, setShowLevel] = useState(false);
+  const [showRain, setShowRain] = useState(false);
+  const levelLabel = t("lakeAverage.level");
+  const rainLabel = t("lakeAverage.rain");
+
+  const mainSeries = useMemo(() => {
+    const result: PlotSeries[] = [...series];
+    // Five-year average for water level.
+    if (averages && showLevel) {
+      result.push({
+        name: levelLabel,
+        type: "line",
+        axis: "left",
+        unit: "m",
+        color: "#047857",
+        dashed: true,
+        data: averages.level,
+      });
+    }
+
+    // Five-year average for precipitation
+    if (averages && showRain) {
+      result.push({
+        name: rainLabel,
+        type: "line",
+        axis: "right",
+        unit: "mm",
+        color: "#0369a1",
+        dashed: true,
+        data: averages.rain,
+      });
+    }
+    return result;
+  }, [series, averages, showLevel, showRain, levelLabel, rainLabel]);
+
   const [showHistory, setShowHistory] = useState(false);
 
   const card = "rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]";
@@ -271,13 +324,44 @@ export default function LakeChart({
             />
           </div>
         </header>
+        {averages && (
+          <div className="mb-4 space-y-2">
+            <div className="flex flex-wrap gap-5">
+              <Switch
+                checked={showLevel}
+                onChange={setShowLevel}
+                label={levelLabel}
+              />
+              <Switch
+                checked={showRain}
+                onChange={setShowRain}
+                label={rainLabel}
+              />
+            </div>
+            {(showLevel || showRain) && (
+              <p className="text-sm text-gray-500 dark:text-gray-400">
+                {t("lakeAverage.help")}
+              </p>
+            )}
+            {mainSeries.filter((s) => s.dashed && !s.data.some((p) => p.y !== null)).map((s) => (
+              <p
+                key={s.name}
+                role="status"
+                className="text-sm text-gray-600 dark:text-gray-300"
+              >
+              {t("lakeAverage.missing", { name: s.name})}
+              </p>
+            ))}
+
+          </div>
+        )}
 
         {error && <p className="mb-3 text-sm text-red-600">Kunde inte hämta data: {error}</p>}
 
         <div className={` border-gray-200 p-3 transition-opacity dark:border-gray-800 ${loading ? "opacity-60" : ""}`}>
           <div className="max-w-full overflow-x-auto">
             <div className="min-w-160 2xl:min-w-full">
-              <ChartCore chartId={chartId} series={series} leftLabel={leftLabel} rightLabel={rightLabel}
+              <ChartCore key={chartId} chartId={chartId} series={mainSeries} leftLabel={leftLabel} rightLabel={rightLabel}
                          leftMin={leftMin} rightMin={rightMin} />
             </div>
           </div>
