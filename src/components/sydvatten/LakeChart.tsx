@@ -10,6 +10,7 @@ import { Waves, History } from "lucide-react";
 import ChartExportMenu from "@/components/exportMenu/ChartExportMenu";
 import { formatPeriod, toFileName } from "@/utils/chartExport";
 import { isoDate } from "@/hooks/useLatestPowerDate";
+import type { DataDescription } from "@/types/description";
 
 interface LakeChartProps {
   title?: string;                       // standard "Vattennivåer"
@@ -26,6 +27,7 @@ interface LakeChartProps {
   rightMin?: number;
   loading?: boolean;
   error?: string | null;
+  description?: DataDescription;        // dataförklaringen, standard är sjöarnas
 }
 
 /* ---------- reglage ---------- */
@@ -196,6 +198,7 @@ function ChartCore({
 export default function LakeChart({
   title = "Översikt", subtitle, series, history = [],
   range, onRangeChange, minDate, maxDate, leftLabel, rightLabel, leftMin, rightMin, loading, error,
+  description = lakeDataDescription,
 }: LakeChartProps) {
   const [showHistory, setShowHistory] = useState(false);
 
@@ -285,7 +288,7 @@ export default function LakeChart({
             <div>
             
             </div>
-            <DescriptionModalButton data={lakeDataDescription}/>
+            <DescriptionModalButton data={description}/>
             
           </div>
             

@@ -4,7 +4,7 @@ import { getPowerDaily } from "@/APIservices/power";
 import YearBarChart from "@/components/sydvatten/YearBarChart";
 import ChartExportMenu from "@/components/exportMenu/ChartExportMenu";
 import DescriptionModalButton from "@/components/descriptionModal/DescriptionModalButton";
-import { electricityPeriodDescription } from "@/data/descriptionData";
+import { electricityYearlyDescription } from "@/data/descriptionData";
 import { toFileName } from "@/utils/chartExport";
 import type { PowerRow } from "@/types/api";
 import type { FacilityOption } from "@/types/ElectricityData";
@@ -208,7 +208,7 @@ export default function YearlyElectricityChart({ facilities, yearsBack = 5 }: Pr
               ? "Innevarande år är inte komplett och jämförs inte procentuellt mot hela år."
               : ""}
           </p>
-          <DescriptionModalButton data={electricityPeriodDescription} />
+          <DescriptionModalButton data={electricityYearlyDescription} />
         </div>
       </div>
     </section>

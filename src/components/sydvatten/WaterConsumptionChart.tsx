@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import fetchAPI from "@/APIservices/APIClient";
 import LakeChart from "@/components/sydvatten/LakeChart";
+import { waterConsumptionDescription } from "@/data/descriptionData";
 import type { ChartPoint, HistoryRow, LakeSeries } from "@/types/lake";
 import { PLANT_COLORS } from "@/utils/chart";
 
@@ -378,6 +379,7 @@ export default function WaterConsumptionChart({
             rightLabel={`Vattenförbrukning (${unit})`}
             series={series}
             history={history}
+            description={waterConsumptionDescription}
           />
         )}
       </div>

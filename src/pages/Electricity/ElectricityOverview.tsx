@@ -17,7 +17,11 @@ import DateRangePicker from "@/components/sydvatten/DateRangePicker";
 import type { DateRangeValue } from "@/types/dateRange";
 import { isoDate, useLatestPowerDate } from "@/hooks/useLatestPowerDate";
 import DescriptionModalButton from "@/components/descriptionModal/DescriptionModalButton";
-import { electricityPeriodDescription, nodataDescription } from "@/data/descriptionData";
+import {
+  electricityComparisonDescription,
+  electricityInsightsDescription,
+  electricityPeriodDescription,
+} from "@/data/descriptionData";
 import YearlyElectricityChart from "@/components/sydvatten/electricity/YearlyElectricityChart";
 import type { PowerRow } from "@/types/api";
 
@@ -552,7 +556,7 @@ export default function ElOverview() {
           {comparison.length} av {facilities.length} anläggningar har mätningar
           under perioden.
         </p>
-        <DescriptionModalButton data = {nodataDescription} variant="yellow"/>
+        <DescriptionModalButton data = {electricityComparisonDescription} variant="yellow"/>
       </section>
         
       <section className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
@@ -688,7 +692,7 @@ export default function ElOverview() {
           Förändringar klassificeras som ökningar eller minskningar vid minst 5
           %. Mindre förändringar visas som relativt stabila.
         </p>
-        <DescriptionModalButton data = {nodataDescription} variant="yellow"/>
+        <DescriptionModalButton data = {electricityInsightsDescription} variant="yellow"/>
       </section>
 
       <section>{/*

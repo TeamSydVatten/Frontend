@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import fetchAPI from "@/APIservices/APIClient";
 import LakeChart from "@/components/sydvatten/LakeChart";
+import { energyEfficiencyDescription } from "@/data/descriptionData";
 import type { DateRangeValue } from "@/types/dateRange";
 import type { ChartPoint, HistoryRow, LakeSeries } from "@/types/lake";
 import type { EfficiencyRow } from "@/types/energy";
@@ -489,6 +490,7 @@ export default function EnergyEfficiency() {
                 rightLabel="Energieffektivitet (kWh/m³)"
                 series={series}
                 history={history}
+                description={energyEfficiencyDescription}
                 />
             </>
             )}
