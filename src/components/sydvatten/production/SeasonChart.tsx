@@ -14,7 +14,7 @@ import type { MonthlyProduction } from "@/types/production";
 import ChartExportMenu from "@/components/exportMenu/ChartExportMenu";
 import { toFileName } from "@/utils/chartExport";
 import DescriptionModalButton from "@/components/descriptionModal/DescriptionModalButton";
-import { compareProductionPerYearDescription } from "@/data/descriptionData";
+import { seasonDescription } from "@/data/descriptionData";
 
 const CHART_ID = "production-season";
 
@@ -55,7 +55,7 @@ export default function SeasonChart({ monthly }: SeasonChartProps) {
         />
       </div>
       <Chart options={options} series={series} type="bar" height={300} />
-      <DescriptionModalButton data={compareProductionPerYearDescription}/>
+      <DescriptionModalButton data={seasonDescription}/>
     </div>
   );
 }

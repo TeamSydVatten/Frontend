@@ -6,7 +6,7 @@ import fetchAPI from "@/APIservices/APIClient";
 import type { PopulationRow } from "@/types/api";
 import { cn } from "@/utils";
 import DescriptionModalButton from "../descriptionModal/DescriptionModalButton";
-import { nodataDescription } from "@/data/descriptionData";
+import { populationDescription } from "@/data/descriptionData";
 import ChartExportMenu from "@/components/exportMenu/ChartExportMenu";
 import { toFileName } from "@/utils/chartExport";
 
@@ -201,7 +201,7 @@ export default function PopulationTrendChart({ municipality }: PopulationTrendCh
         <Chart options={options} series={series} type="area" height={280} />
       )}
 
-      <DescriptionModalButton data={nodataDescription}/>
+      <DescriptionModalButton data={populationDescription}/>
     </div>
   );
 }

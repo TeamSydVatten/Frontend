@@ -13,7 +13,7 @@ import type { MonthlyProduction } from "@/types/production";
 import ChartExportMenu from "@/components/exportMenu/ChartExportMenu";
 import { toFileName } from "@/utils/chartExport";
 import DescriptionModalButton from "@/components/descriptionModal/DescriptionModalButton";
-import { compareProductionPerYearDescription } from "@/data/descriptionData";
+import { yearComparisonDescription } from "@/data/descriptionData";
 
 const CHART_ID = "production-year-comparison";
 
@@ -60,7 +60,7 @@ export default function YearComparisonChart({ monthly }: YearComparisonChartProp
       </div>
       <Chart options={options} series={series} type="line" height={300} />
             
-            <DescriptionModalButton data={compareProductionPerYearDescription}/>
+            <DescriptionModalButton data={yearComparisonDescription}/>
     </div>
   );
 }

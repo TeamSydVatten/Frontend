@@ -21,7 +21,7 @@ import { ALL_PLANTS, HOUSEHOLD_SHARE, completeYears, monthlyProduction } from "@
 import PageMeta from "@/components/TailAdminComponents/common/PageMeta";
 import PageBreadcrumb from "@/components/TailAdminComponents/common/PageBreadCrumb";
 import DescriptionModalButton from "@/components/descriptionModal/DescriptionModalButton";
-import { compareProductionPerYearDescription, productionDescription } from "@/data/descriptionData";
+import { productionPerInhabitantDescription, productionDescription } from "@/data/descriptionData";
 import { ChartPieDonutText } from "@/components/sydvatten/ExampleBarChart";
 import EnergyEfficiency from "@/components/sydvatten/EnergyEffieciency";
 import ChemicalConsumption from "@/components/sydvatten/ChemicalConsumption";
@@ -187,7 +187,7 @@ export default function ProductionDelivery() {
             population={data.population}
             municipalities={municipalities}
           />
-          <DescriptionModalButton data={compareProductionPerYearDescription} />
+          <DescriptionModalButton data={productionPerInhabitantDescription} />
         </ComponentCard>
 
         <ChartPieDonutText />

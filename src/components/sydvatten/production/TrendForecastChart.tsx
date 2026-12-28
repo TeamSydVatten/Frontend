@@ -14,7 +14,7 @@ import {
 } from "@/utils/production";
 import type { MonthlyProduction } from "@/types/production";
 import DescriptionModalButton from "@/components/descriptionModal/DescriptionModalButton";
-import { compareProductionPerYearDescription } from "@/data/descriptionData";
+import { trendForecastDescription } from "@/data/descriptionData";
 import ChartExportMenu from "@/components/exportMenu/ChartExportMenu";
 import { toFileName } from "@/utils/chartExport";
 
@@ -175,7 +175,7 @@ export default function TrendForecastChart({
           ))}
         </tbody>
       </table>
-      <DescriptionModalButton data={compareProductionPerYearDescription}/>
+      <DescriptionModalButton data={trendForecastDescription}/>
     </div>
   );
 }
