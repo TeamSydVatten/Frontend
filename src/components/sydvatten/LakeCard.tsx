@@ -22,7 +22,6 @@ const TEMP_RANGE: DateRangeValue = {
   to: new Date(2026, 8, 30),    // 30 september
 };
 
-const GRAY = "#98a2b3";
 const HISTORY_YEARS = 5;
 const STATIONS: Partial<Record<string, { id: string; name: string }>> = {
   vomb: TEMPERATURE_STATIONS.vomb,
@@ -145,13 +144,11 @@ export default function LakeCard({ lake, title, color, compact}: Props) {
   const history: HistoryRow[] = useMemo(
     () =>
       Array.from({ length: HISTORY_YEARS }, (_, n) => {
-        const rowColor = n === 0 ? color : GRAY;
         const from = shiftYears(range.from, n);
         const to = shiftYears(range.to, n);
         return {
           label: String(from.getFullYear()),
-          color: rowColor,
-          series: buildSeries(level, precip, temperature,from, to, rowColor),
+          series: buildSeries(level, precip, temperature,from, to, color),
         };
       }),
     [level, precip, temperature, range, color],

@@ -3,11 +3,9 @@ import fetchAPI from "@/APIservices/APIClient";
 import LakeChart from "@/components/sydvatten/LakeChart";
 import { waterConsumptionDescription } from "@/data/descriptionData";
 import type { ChartPoint, HistoryRow, LakeSeries } from "@/types/lake";
-import { PLANT_COLORS } from "@/utils/chart";
+import { DELIVERY_COLOR } from "@/utils/chart";
 
-const GRAY = "#98a2b3";
 const HISTORY_YEARS = 5;
-const COLOR = PLANT_COLORS.Vombverket;
 
 type View = "daily" | "monthly" | "yearly";
 
@@ -147,7 +145,7 @@ function buildSeries(
     .map((r) => ({ x: dayX(r.date), y: r.volume / scale }))
     .sort((a, b) => a.x - b.x);
 
-  return [{ name, type, color: COLOR, unit, data: points }];
+  return [{ name, type, color: DELIVERY_COLOR, unit, data: points }];
 }
 
 /* ---------- KPI ---------- */
@@ -286,7 +284,6 @@ export default function WaterConsumptionChart({
       const to = shiftYears(range.to, n);
       return {
         label: String(from.getFullYear()),
-        color: n === 0 ? COLOR : GRAY,
         series: buildSeries(
           data,
           from,

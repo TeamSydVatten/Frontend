@@ -1,6 +1,7 @@
 import ApexCharts, { type ApexOptions } from "apexcharts";
 import i18n from "i18next";
 import type { ChartExportOptions, ChartTable } from "@/types/chart";
+import { toLightColor } from "./chart";
 
 // Färger från @theme (gray-800 och gray-500), bilden har alltid vit bakgrund
 // så att den går att klistra in i rapporter och presentationer.
@@ -159,7 +160,16 @@ export function getChartTable(chartId: string): ChartTable | null {
 
 /** Diagrammet som bild med rubrik och period överst, på vit bakgrund */
 async function renderChartCanvas({ chartId, title, subtitle }: ChartExportOptions) {
+  // Bilden har vit bakgrund, så mörka lägets ljusa grå byts ut medan bilden skapas
+  const isDark = document.documentElement.classList.contains("dark");
+  const chart = ApexCharts.getChartByID(chartId) as { w?: { config: { colors?: string[] } } } | undefined;
+  const colors = chart?.w?.config.colors ?? [];
+  const lightColors = isDark ? colors.map(toLightColor) : colors;
+  const swapColors = lightColors.some((color, i) => color !== colors[i]);
+
+  if (swapColors) await ApexCharts.exec(chartId, "updateOptions", { colors: lightColors }, false, false);
   const result = await ApexCharts.exec(chartId, "dataURI", { scale: SCALE });
+  if (swapColors) await ApexCharts.exec(chartId, "updateOptions", { colors }, false, false);
   if (!result || !("imgURI" in result)) return null;
 
   const chartImage = await loadImage(result.imgURI);

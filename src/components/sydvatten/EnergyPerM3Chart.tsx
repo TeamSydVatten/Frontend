@@ -4,6 +4,7 @@ import { getPowerDaily } from "@/APIservices/power";
 import YearBarChart from "@/components/sydvatten/YearBarChart";
 import ChartExportMenu from "@/components/exportMenu/ChartExportMenu";
 import { toFileName } from "@/utils/chartExport";
+import { ELECTRICITY_COLOR } from "@/utils/chart";
 
 // DEMODATA
 const DEMO_WATER_MM3: Record<number, number> = {
@@ -105,7 +106,7 @@ export default function EnergyPerM3Chart({ yearsBack = 5 }: { yearsBack?: number
               seriesName="Energi per m³"
               categories={rows.map((r) => String(r.year))}
               values={rows.map((r) => Number(r.kwhPerM3.toFixed(3)))}
-              colors={rows.map(() => "#4ade80")}
+              colors={rows.map(() => ELECTRICITY_COLOR)}
               unit="kWh/m³"
               decimals={3}
             />

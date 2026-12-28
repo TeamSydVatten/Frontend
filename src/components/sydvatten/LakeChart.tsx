@@ -10,6 +10,8 @@ import { Waves, History } from "lucide-react";
 import ChartExportMenu from "@/components/exportMenu/ChartExportMenu";
 import { formatPeriod, toFileName } from "@/utils/chartExport";
 import { isoDate } from "@/hooks/useLatestPowerDate";
+import { yearColor } from "@/utils/chart";
+import { useTheme } from "@/context/ThemeContext";
 import type { DataDescription } from "@/types/description";
 
 interface LakeChartProps {
@@ -206,8 +208,11 @@ export default function LakeChart({
   const name = subtitle ?? title;
   const chartId = `lake-${toFileName(name)}`;
 
+  const { theme } = useTheme();
+
   // Historiken grupperas per serie (temperatur, vattennivå, nederbörd),
-  // med en linje per år i årets färg
+  // med samma utseende som årsjämförelserna på produktionssidan: ett år per
+  // linje från äldst till nyast, valt år i mätvärdets färg och resten i grått
   const historyCharts = useMemo(() => {
     const baseYear = range.from.getFullYear();
     const wraps = range.to.getFullYear() > baseYear; // perioden går över nyår
@@ -223,27 +228,28 @@ export default function LakeChart({
     };
 
     const byName = new Map<string, { axis: LakeSeries["axis"]; series: LakeSeries[] }>();
-    for (const row of history) {
+    // Valt år ligger först i history
+    [...history].reverse().forEach((row, index) => {
       for (const s of row.series) {
         const entry = byName.get(s.name) ?? { axis: s.axis ?? "left", series: [] };
         entry.series.push({
           name: row.label,
-          type: s.type,
+          type: s.type === "area" ? "line" : s.type,
           axis: s.axis,
-          color: row.color,
+          color: yearColor(index, history.length, theme, s.color ?? DEFAULT_COLORS[0]),
           unit: s.unit,   // <-- ny rad
           data: s.data.map((p) => ({ x: align(p.x), y: p.y })),
         });
         byName.set(s.name, entry);
       }
-    }
+    });
 
     // Ordning: temperatur, vattennivå (vänster), nederbörd (höger)
     const rank = (a: LakeSeries["axis"]) => (a === "temperature" ? 0 : a === "right" ? 2 : 1);
     return [...byName.entries()]
       .map(([chartTitle, v]) => ({ title: chartTitle, ...v }))
       .sort((a, b) => rank(a.axis) - rank(b.axis));
-  }, [history, range]);
+  }, [history, range, theme]);
 
   return (
     <div className="space-y-5">
@@ -304,14 +310,6 @@ export default function LakeChart({
             <h3 className="flex items-center gap-3 text-xl font-semibold text-gray-900 dark:text-white/90">
               <History/> Historik - vald period – Senaste {history.length} åren
             </h3>
-            <ul className="flex flex-wrap items-center gap-4 text-sm text-gray-700 dark:text-gray-300">
-              {history.map((h) => (
-                <li key={h.label} className="flex items-center gap-2">
-                  <span className="inline-block h-3 w-3 rounded-full" style={{ background: h.color }} />
-                  {h.label}
-                </li>
-              ))}
-            </ul>
           </header>
 
           <div className="space-y-3">
@@ -320,8 +318,7 @@ export default function LakeChart({
                 <div className="text-lg font-semibold text-gray-900 dark:text-white/90">{c.title}</div>
                 <ChartCore
                   series={c.series}
-                  height={200}
-                  legend={false}
+                  height={230}
                   dateFormat="d MMM"
                   leftLabel={leftLabel}
                   rightLabel={rightLabel}
