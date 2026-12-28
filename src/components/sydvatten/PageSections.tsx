@@ -15,6 +15,11 @@ export const goTo = (id: string) => {
     ?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
 };
 
+export const goToTop = () => {
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+};
+
 /* ---------- Introduktion med snabblänkar ---------- */
 
 export function PageIntro({
@@ -85,7 +90,27 @@ export function SectionBlock({
       </header>
 
       <div className="space-y-6">{children}</div>
-      RETURKNAPP
+      <div className="flex justify-end">
+        <button
+          type="button"
+          onClick={goToTop}
+          className="inline-flex items-center gap-1.5 rounded-lg bg-white/80 px-3 py-1.5 text-sm text-gray-700 backdrop-blur-sm transition-colors hover:bg-white hover:text-green-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600 dark:bg-gray-900/70 dark:text-gray-300 dark:hover:bg-gray-900 dark:hover:text-green-400"
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="size-4"
+          >
+            <path d="M5 12l5-5 5 5" />
+          </svg>
+          Till toppen
+        </button>
+      </div>
     </section>
   );
 }
