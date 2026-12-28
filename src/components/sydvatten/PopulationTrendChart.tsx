@@ -7,6 +7,7 @@ import type { PopulationRow } from "@/types/api";
 import { cn } from "@/utils";
 import DescriptionModalButton from "../descriptionModal/DescriptionModalButton";
 import { populationDescription } from "@/data/descriptionData";
+import { POPULATION_COLOR } from "@/utils/chart";
 import ChartExportMenu from "@/components/exportMenu/ChartExportMenu";
 import { toFileName } from "@/utils/chartExport";
 
@@ -77,7 +78,7 @@ export default function PopulationTrendChart({ municipality }: PopulationTrendCh
       : municipality;
 
   const options: ApexOptions = {
-    colors: ["#465FFF"],
+    colors: [POPULATION_COLOR],
     chart: {
       id: chartId,
       fontFamily: "Outfit, sans-serif",

@@ -10,6 +10,7 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from "@/components/ui/chart"
+import { DELIVERY_COLOR } from "@/utils/chart"
 import ComponentCard from "../TailAdminComponents/common/ComponentCard"
 
 export const description = "A donut chart with centered total and a legend on the right"
@@ -27,15 +28,15 @@ const chartConfig = {
   },
   levererat: {
     label: "Levererat",
-    color: "#2563EB",
+    color: DELIVERY_COLOR,
   },
   egen: {
     label: "Egen förbrukning",
-    color: "#9CA3AF",
+    color: "#98a2b3", // gray-400
   },
   forlust: {
     label: "Förlust",
-    color: "#EF4444",
+    color: "#f04438", // error-500
   },
 } satisfies ChartConfig
 

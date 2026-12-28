@@ -1,5 +1,6 @@
 import Chart from "react-apexcharts";
 import type { ApexOptions } from "apexcharts";
+import { ELECTRICITY_COLOR } from "@/utils/chart";
 
 interface DailyPoint {
   date: string;
@@ -8,21 +9,15 @@ interface DailyPoint {
 
 interface ElectricityLineChartProps {
   data: DailyPoint[];
-  /** Linjens färg, t.ex. verkets färg. Annars elens gula färg. */
+  /** Linjens färg, t.ex. verkets färg. Annars elens färg. */
   color?: string;
   /** Id för ApexCharts, behövs för att kunna exportera diagrammet som bild */
   chartId?: string;
 }
 
-const electricityColors = {
-  line: "#F59E0B",
-  marker: "#FBBF24",
-  markerBorder: "#D97706",
-};
-
 export default function ElectricityLineChart({
   data,
-  color = electricityColors.line,
+  color = ELECTRICITY_COLOR,
   chartId,
 }: ElectricityLineChartProps) {
   // Kontrollera att vi har minst två mätningar
@@ -32,7 +27,6 @@ export default function ElectricityLineChart({
 
   // Långa perioder: tunnare linje, inga punkter/animation och månad + år på axeln
   const isLong = data.length > 60;
-  const isDefaultColor = color === electricityColors.line;
 
   // Diagrammets inställningar
   const options: ApexOptions = {
@@ -61,8 +55,8 @@ export default function ElectricityLineChart({
 
     markers: {
       size: isLong ? 0 : 4,
-      colors: [isDefaultColor ? electricityColors.marker : color],
-      strokeColors: isDefaultColor ? electricityColors.markerBorder : color,
+      colors: [color],
+      strokeColors: color,
       strokeWidth: 2,
       hover: {
         size: 7,

@@ -541,7 +541,7 @@ export default function ElOverview() {
 
                 <div className="h-3 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
                   <div
-                    className="h-full rounded-full bg-amber-500"
+                    className="h-full rounded-full bg-warning-500"
                     style={{
                       width: `${Math.max(0, (usage / maxUsage) * 100)}%`,
                     }}

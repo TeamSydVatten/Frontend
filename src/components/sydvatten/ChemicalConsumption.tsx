@@ -7,7 +7,7 @@ import DateRangePicker from "@/components/sydvatten/DateRangePicker";
 import type { MonthlyProduction } from "@/types/production";
 import type { DateRangeValue } from "@/types/dateRange";
 
-import { BASE_OPTIONS, PLANT_COLORS } from "@/utils/chart";
+import { BASE_OPTIONS, PLANT_COLORS, PRODUCTION_COLOR } from "@/utils/chart";
 import { formatMonth, formatNumber } from "@/utils/production";
 import ChartExportMenu from "@/components/exportMenu/ChartExportMenu";
 import { toFileName, formatPeriod } from "@/utils/chartExport";
@@ -192,7 +192,7 @@ export default function ChemicalConsumption({
       id: CHART_ID,
       toolbar: { show: false },
     },
-    colors: [PLANT_COLORS[selectedPlant] ?? "#347A50"],
+    colors: [PLANT_COLORS[selectedPlant] ?? PRODUCTION_COLOR],
     stroke: {
       width: 2,
       curve: "smooth",

@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import type { ApexOptions } from "apexcharts";
 import Chart from "react-apexcharts";
+import { useTheme } from "@/context/ThemeContext";
 
 interface YearBarChartProps {
   chartId: string;
@@ -16,6 +17,7 @@ interface YearBarChartProps {
 export default function YearBarChart({
   chartId, seriesName, categories, values, colors, unit, decimals = 2, height = 320,
 }: YearBarChartProps) {
+  const { theme } = useTheme();
   const options: ApexOptions = useMemo(
     () => ({
       colors,
@@ -39,7 +41,7 @@ export default function YearBarChart({
         enabled: true,
         offsetY: -22,
         formatter: (v: string | number | number[]) => Number(v).toFixed(decimals),
-        style: { fontSize: "12px", colors: ["#6B7280"] },
+        style: { fontSize: "12px", colors: [theme === "dark" ? "#98a2b3" : "#667085"] }, // gray-400, gray-500
       },
       grid: {
         xaxis: { lines: { show: false } },
@@ -63,7 +65,7 @@ export default function YearBarChart({
       },
       noData: { text: "Ingen data för perioden" },
     }),
-    [chartId, categories, colors, unit, decimals],
+    [chartId, categories, colors, unit, decimals, theme],
   );
 
   return (

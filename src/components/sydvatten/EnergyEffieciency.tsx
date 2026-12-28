@@ -7,7 +7,6 @@ import type { ChartPoint, HistoryRow, LakeSeries } from "@/types/lake";
 import type { EfficiencyRow } from "@/types/energy";
 const PLANTS = ["Vombverket", "Ringsjöverket"];
 import { PLANT_COLORS } from "@/utils/chart";
-const GRAY = "#98a2b3";
 const HISTORY_YEARS = 5;
 
 const DEFAULT_RANGE: DateRangeValue = {
@@ -429,7 +428,6 @@ export default function EnergyEfficiency() {
 
         return {
           label: String(from.getFullYear()),
-          color: n === 0 ? PLANT_COLORS.Vombverket : GRAY,
           series: buildSeries(data, from, to),
         };
       }),

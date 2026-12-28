@@ -14,6 +14,5 @@ export interface LakeSeries {
 
 export interface HistoryRow {
   label: string;        // t.ex. "2025"
-  color: string;        // årets färg
   series: LakeSeries[]; // samma serier som huvuddiagrammet, för det året
 }

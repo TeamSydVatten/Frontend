@@ -145,7 +145,7 @@ export default function ProductionDelivery() {
           <div className="min-w-0">
             <ComponentCard
               title="Jämför år"
-              desc="Produktion per månad (m³). Senaste året i blått, tidigare år i grått."
+              desc="Produktion per månad (m³). Senaste året i färg, tidigare år i grått."
             >
               <YearComparisonChart monthly={monthly} />
             </ComponentCard>
