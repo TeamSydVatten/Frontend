@@ -20,7 +20,7 @@ import YearComparisonChart from "@/components/sydvatten/production/YearCompariso
 import { ALL_PLANTS, HOUSEHOLD_SHARE, completeYears, monthlyProduction } from "@/utils/production";
 import PageMeta from "@/components/TailAdminComponents/common/PageMeta";
 import PageBreadcrumb from "@/components/TailAdminComponents/common/PageBreadCrumb";
-import DescriptionModalButton from "@/components/descriptionModal/DescriptionModalButton";
+import DescriptionModalButton from "@/components/sydvatten/descriptionModal/DescriptionModalButton";
 import { productionPerInhabitantDescription, productionDescription } from "@/data/descriptionData";
 import { ChartPieDonutText } from "@/components/sydvatten/ExampleBarChart";
 import EnergyEfficiency from "@/components/sydvatten/EnergyEffieciency";

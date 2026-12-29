@@ -20,7 +20,7 @@ import {
   yearlyProductionPerInhabitant,
 } from "@/utils/production";
 import type { MonthlyProduction } from "@/types/production";
-import DescriptionModalButton from "@/components/descriptionModal/DescriptionModalButton";
+import DescriptionModalButton from "@/components/sydvatten/descriptionModal/DescriptionModalButton";
 import { trendForecastDescription } from "@/data/descriptionData";
 import ChartExportMenu from "@/components/exportMenu/ChartExportMenu";
 import { toFileName } from "@/utils/chartExport";

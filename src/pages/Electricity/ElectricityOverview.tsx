@@ -16,7 +16,7 @@ import PageBreadcrumb from "@/components/TailAdminComponents/common/PageBreadCru
 import DateRangePicker from "@/components/sydvatten/DateRangePicker";
 import type { DateRangeValue } from "@/types/dateRange";
 import { isoDate, useLatestPowerDate } from "@/hooks/useLatestPowerDate";
-import DescriptionModalButton from "@/components/descriptionModal/DescriptionModalButton";
+import DescriptionModalButton from "@/components/sydvatten/descriptionModal/DescriptionModalButton";
 import {
   electricityComparisonDescription,
   electricityInsightsDescription,

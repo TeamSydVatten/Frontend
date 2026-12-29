@@ -3,7 +3,7 @@ import ElectricityPerRecievedWater from "@/components/sydvatten/electricity/Elec
 import ComponentCard from "@/components/TailAdminComponents/common/ComponentCard";
 import { usePowerData } from "@/hooks/usePowerData";
 import PageBreadcrumb from "@/components/TailAdminComponents/common/PageBreadCrumb";
-import DescriptionModalButton from "@/components/descriptionModal/DescriptionModalButton";
+import DescriptionModalButton from "@/components/sydvatten/descriptionModal/DescriptionModalButton";
 import { electricityMeterDescription } from "@/data/descriptionData";
 
 export const AllaMatare = () => {

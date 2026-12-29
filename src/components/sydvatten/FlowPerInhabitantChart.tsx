@@ -16,7 +16,7 @@ import {
 } from "@/utils/production";
 import ChartExportMenu from "@/components/exportMenu/ChartExportMenu";
 import { toFileName } from "@/utils/chartExport";
-import DescriptionModalButton from "../descriptionModal/DescriptionModalButton";
+import DescriptionModalButton from "./descriptionModal/DescriptionModalButton";
 import { perInhabitantDescription } from "@/data/descriptionData";
 
 interface FlowPerInhabitantChartProps {

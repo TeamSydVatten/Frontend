@@ -4,7 +4,7 @@ import Chart from "react-apexcharts";
 import type { PopulationRow, YearlyDeliveryRow } from "@/types/api";
 import { BASE_OPTIONS, DELIVERY_COLOR, DELIVERY_MUTED_COLOR, SELECT_CLASS } from "@/utils/chart";
 import { deliveryPerInhabitant, formatNumber, populationFor } from "@/utils/production";
-import DescriptionModalButton from "@/components/descriptionModal/DescriptionModalButton";
+import DescriptionModalButton from "@/components/sydvatten/descriptionModal/DescriptionModalButton";
 import { deliveryPerInhabitantDescription } from "@/data/descriptionData";
 import ChartExportMenu from "@/components/exportMenu/ChartExportMenu";
 import { toFileName } from "@/utils/chartExport";

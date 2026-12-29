@@ -4,7 +4,7 @@ import Chart from "react-apexcharts";
 import DateRangePicker from "@/components/sydvatten/DateRangePicker";
 import type { DateRangeValue } from "@/types/dateRange";
 import type { ChartPoint, HistoryRow, LakeSeries } from "@/types/lake";
-import DescriptionModalButton from "../descriptionModal/DescriptionModalButton";
+import DescriptionModalButton from "./descriptionModal/DescriptionModalButton";
 import { lakeDataDescription } from "@/data/descriptionData";
 import { Waves, History } from "lucide-react";
 import ChartExportMenu from "@/components/exportMenu/ChartExportMenu";

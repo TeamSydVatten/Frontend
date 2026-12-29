@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import fetchAPI from "@/APIservices/APIClient";
 import type { PopulationRow } from "@/types/api";
 import { cn } from "@/utils";
-import DescriptionModalButton from "../descriptionModal/DescriptionModalButton";
+import DescriptionModalButton from "./descriptionModal/DescriptionModalButton";
 import { populationDescription } from "@/data/descriptionData";
 import { POPULATION_COLOR } from "@/utils/chart";
 import ChartExportMenu from "@/components/exportMenu/ChartExportMenu";

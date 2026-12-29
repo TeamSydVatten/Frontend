@@ -12,7 +12,7 @@ import {
 import { HorizontalSlideIcon } from "@/icons";
 import fetchAPI from "@/APIservices/APIClient";
 import { municipalities } from "@/data/municipalities";
-import DescriptionModalButton from "../../descriptionModal/DescriptionModalButton";
+import DescriptionModalButton from "../descriptionModal/DescriptionModalButton";
 import { municipalityUsageDescription } from "@/data/descriptionData";
 
 type Props = {

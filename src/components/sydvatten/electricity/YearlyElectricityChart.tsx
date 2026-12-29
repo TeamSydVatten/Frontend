@@ -3,7 +3,7 @@ import { Zap } from "lucide-react";
 import { getPowerDaily } from "@/APIservices/power";
 import YearBarChart from "@/components/sydvatten/YearBarChart";
 import ChartExportMenu from "@/components/exportMenu/ChartExportMenu";
-import DescriptionModalButton from "@/components/descriptionModal/DescriptionModalButton";
+import DescriptionModalButton from "@/components/sydvatten/descriptionModal/DescriptionModalButton";
 import { electricityYearlyDescription } from "@/data/descriptionData";
 import { toFileName } from "@/utils/chartExport";
 import { ELECTRICITY_COLOR, ELECTRICITY_PARTIAL_COLOR } from "@/utils/chart";
