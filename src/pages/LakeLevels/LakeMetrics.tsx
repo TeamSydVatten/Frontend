@@ -56,7 +56,7 @@ const LakeMetrics = () => {
         </div>
 
         
-        <LakeCard lake={lake.id} title={lake.title} color={lake.color} />
+        <LakeCard enableAverages lake={lake.id} title={lake.title} color={lake.color} />
       </div>
     </ComponentCard>
 

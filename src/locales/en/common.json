@@ -1,4 +1,10 @@
 {
+  "lakeAverage": {
+    "level": "5-årssnitt – vattennivå",
+    "rain": "5-årssnitt – nederbörd",
+    "help": "Femårssnitt av det senaste värdet med de fyra föregående värdena under den valda perioden där varje datum jämförs med samma datum.",
+    "missing": "{name} saknar fullständigt underlag för hela perioden."
+  },
   "common": {
     "home": "Home",
     "edit": "Edit",

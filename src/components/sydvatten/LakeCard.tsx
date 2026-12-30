@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import fetchAPI from "@/APIservices/APIClient";
+import { useLayoutEffect, useMemo, useState } from "react";
+import { fiveYearAverage } from "@/utils/lakeAverage";import fetchAPI from "@/APIservices/APIClient";
 import LakeChart from "@/components/sydvatten/LakeChart";
 import type { DateRangeValue } from "@/types/dateRange";
 import type { ChartPoint, HistoryRow, LakeSeries } from "@/types/lake";
@@ -8,6 +8,7 @@ import { TEMPERATURE_STATIONS } from "@/utils/tempStations";
 import LakeInsights from "./LakeInsights";
 
 type Props = {
+  enableAverages?: boolean; // om femårsmedel ska visas
   lake: string;   // namn i API:t, t.ex. "vomb"
   title: string;  // visas i kortet, t.ex. "Vomb"
   color: string;  // sjöns färg, t.ex. LAKE_COLORS.vomb
@@ -44,6 +45,7 @@ const startOfDay = (d: Date) =>
 function perDay(rows: { t: string; v: number }[], how: "sum" | "avg"): ChartPoint[] {
   const days = new Map<number, { sum: number; n: number }>();
   for (const { t, v } of rows) {
+    if (!Number.isFinite(v)) continue; 
     const x = dayX(t);
     const e = days.get(x) ?? { sum: 0, n: 0 };
     e.sum += v;
@@ -78,7 +80,7 @@ const buildSeries = (
 
 /* ---------- komponenten ---------- */
 
-export default function LakeCard({ lake, title, color, compact}: Props) {
+export default function LakeCard({ lake, title, color, compact, enableAverages}: Props) {
   const [level, setLevel] = useState<ChartPoint[]>([]);
   const [precip, setPrecip] = useState<ChartPoint[]>([]);
   const [temperature, setTemperature] = useState<ChartPoint[]>([]);
@@ -87,7 +89,7 @@ export default function LakeCard({ lake, title, color, compact}: Props) {
   const station = STATIONS[lake];
 
   // Hämta om när sjön byts
-  useEffect(() => {
+  useLayoutEffect(() => {
     let cancelled = false;
     setError(null);
     setLevel([]);
@@ -140,6 +142,13 @@ export default function LakeCard({ lake, title, color, compact}: Props) {
     [level, precip, temperature, range, color],
   );
 
+  //femårs-snitt för vald sjö och vald period
+  const averages = useMemo(() => enableAverages? {
+    // vatld sjö och vald period, med "includingSelected" för att inkludera valt år i medelvärdet
+    level: fiveYearAverage(level, range, "includingSelected"),
+    rain: fiveYearAverage(precip, range),} : undefined, [enableAverages, level, precip, range]
+  );
+
   // Historik: samma period, ett år bakåt per rad. Valt år i sjöns färg.
   const history: HistoryRow[] = useMemo(
     () =>
@@ -164,6 +173,7 @@ export default function LakeCard({ lake, title, color, compact}: Props) {
       leftLabel="Vattennivå (m ö.h.)"
       rightLabel="Nederbörd (mm)"
       series={series}
+      averages={averages}
       history={history}
     />
 
