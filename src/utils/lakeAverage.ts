@@ -5,21 +5,15 @@ const YEARS = 5;
 
 export function fiveYearAverage(
   daily: ChartPoint[],
-  { from, to }: DateRangeValue
-) {
-  const values = new Map(
-    daily.map(({ x, y }) => [x, y])
-  );
+  { from, to }: DateRangeValue, window: "previous" | "includingSelected" = "previous") {
+    const values = new Map(daily.map(({ x, y }) => [x, y]));
+    const firstOffset = window === "includingSelected" ? 0 : 1;
 
   // Store the calculated averages
   const points: { x: number; y: number | null }[] = [];
 
 
-  const day = new Date(
-    from.getFullYear(),
-    from.getMonth(),
-    from.getDate()
-  );
+  const day = new Date(from.getFullYear(), from.getMonth(), from.getDate());
 
 
   for (; day <= to; day.setDate(day.getDate() + 1)) {
@@ -27,14 +21,14 @@ export function fiveYearAverage(
     let count = 0;
 
     // Collect values from the previous five years
-    for (let offset = 1; offset <= YEARS; offset++) {
+    for (let offset = firstOffset; offset < firstOffset + YEARS; offset++) {
       const past = new Date(
         day.getFullYear() - offset,
         day.getMonth(),
         day.getDate()
       );
 
-      // Prevent February 29 from becoming March 1
+      //stoppar om vi går över månadsskiftet (29 feb)
       if (past.getMonth() !== day.getMonth()) break;
 
       const value = values.get(past.getTime());

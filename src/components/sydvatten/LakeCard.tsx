@@ -145,11 +145,9 @@ export default function LakeCard({ lake, title, color, compact, enableAverages}:
 
   //femårs-snitt för vald sjö och vald period
   const averages = useMemo(() => enableAverages? {
-      level: fiveYearAverage(level, range),
-      rain: fiveYearAverage(precip, range),
-    }
-    : undefined,
-    [enableAverages, level, precip, range]
+    // vatld sjö och vald period, med "includingSelected" för att inkludera valt år i medelvärdet
+    level: fiveYearAverage(level, range, "includingSelected"),
+    rain: fiveYearAverage(precip, range),} : undefined, [enableAverages, level, precip, range]
   );
 
   // Historik: samma period, ett år bakåt per rad. Valt år i sjöns färg.
