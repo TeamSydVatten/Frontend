@@ -4,7 +4,8 @@ import Chart from "react-apexcharts";
 import { useTranslation } from "react-i18next";
 import fetchAPI from "@/APIservices/APIClient";
 import type { MonthlyFlowSumRow, PopulationRow } from "@/types/api";
-import { BASE_OPTIONS } from "@/utils/chart";
+import { BASE_OPTIONS, DELIVERY_COLOR, GOAL_COLOR, TREND_COLORS } from "@/utils/chart";
+import { useTheme } from "@/context/ThemeContext";
 import {
   HOUSEHOLD_SHARE,
   deliveryPerInhabitant,
@@ -15,7 +16,7 @@ import {
 } from "@/utils/production";
 import ChartExportMenu from "@/components/exportMenu/ChartExportMenu";
 import { toFileName } from "@/utils/chartExport";
-import DescriptionModalButton from "../descriptionModal/DescriptionModalButton";
+import DescriptionModalButton from "./descriptionModal/DescriptionModalButton";
 import { perInhabitantDescription } from "@/data/descriptionData";
 
 interface FlowPerInhabitantChartProps {
@@ -31,6 +32,7 @@ const GOAL_LITERS = 100;
 /** Vatten per invånare och dygn, ett värde per hela år, med trend och prognos. */
 export default function FlowPerInhabitantChart({ municipality }: FlowPerInhabitantChartProps) {
   const { t } = useTranslation();
+  const { theme } = useTheme();
   const [result, setResult] = useState<{
     municipality: string;
     months: MonthlyFlowSumRow[];
@@ -133,7 +135,7 @@ export default function FlowPerInhabitantChart({ municipality }: FlowPerInhabita
   const options: ApexOptions = {
     ...BASE_OPTIONS,
     chart: { ...BASE_OPTIONS.chart, id: chartId },
-    colors: ["#465fff", "#344054", "#98a2b3"],
+    colors: [DELIVERY_COLOR, TREND_COLORS[theme].trend, TREND_COLORS[theme].forecast],
     stroke: { width: [3, 2, 2], dashArray: [0, 3, 6] },
     markers: { size: [4, 0, 4] },
     xaxis: { categories: [...rows.map((row) => String(row.year)), ...forecastYears.map(String)] },
@@ -150,14 +152,14 @@ export default function FlowPerInhabitantChart({ municipality }: FlowPerInhabita
       yaxis: [
         {
           y: GOAL_LITERS,
-          borderColor: "#12b76a", // success-500
+          borderColor: GOAL_COLOR,
           strokeDashArray: 4,
           label: {
             text: t("municipality.perInhabitant.goalLine", { year: GOAL_YEAR, liters: GOAL_LITERS }),
             position: "left",
             textAnchor: "start",
-            borderColor: "#12b76a",
-            style: { color: "#fff", background: "#12b76a" },
+            borderColor: GOAL_COLOR,
+            style: { color: "#fff", background: GOAL_COLOR },
           },
         },
       ],

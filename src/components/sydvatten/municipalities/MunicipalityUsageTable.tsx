@@ -12,8 +12,8 @@ import {
 import { HorizontalSlideIcon } from "@/icons";
 import fetchAPI from "@/APIservices/APIClient";
 import { municipalities } from "@/data/municipalities";
-import DescriptionModalButton from "../../descriptionModal/DescriptionModalButton";
-import { nodataDescription } from "@/data/descriptionData";
+import DescriptionModalButton from "../descriptionModal/DescriptionModalButton";
+import { municipalityUsageDescription } from "@/data/descriptionData";
 
 type Props = {
   title?: string;
@@ -375,7 +375,7 @@ export default function MunicipalityWaterUsageTable({
             {ascending ? "Lägst först" : "Högst först"}
           </Button>
 
-          <DescriptionModalButton data={nodataDescription} variant={buttonVariant}/>
+          <DescriptionModalButton data={municipalityUsageDescription} variant={buttonVariant}/>
         </div>
       </div>
 

@@ -3,7 +3,7 @@ import type { ApexOptions } from "apexcharts";
 import Chart from "react-apexcharts";
 import { useTranslation } from "react-i18next";
 import Button from "@/components/ui/button/Button";
-import { BASE_OPTIONS } from "@/utils/chart";
+import { BASE_OPTIONS, metricColor } from "@/utils/chart";
 import { formatMonth, formatNumber } from "@/utils/production";
 import { fetchMonthly, monthsBetween } from "./analysisData";
 import { kpiOptionById, placeName, sourceKey } from "./kpiOptions";
@@ -13,9 +13,6 @@ import { toFileName } from "@/utils/chartExport";
 
 const CHART_ID = "analysis-chart";
 
-// En färg per ruta, så två sjöar med samma källa inte får samma färg
-const COLORS = ["#465fff", "#f79009", "#36bffa", "#7a5af8", "#12b76a"];
-
 type ChartType = "line" | "bar" | "area";
 const CHART_TYPES: ChartType[] = ["line", "bar", "area"];
 
@@ -24,9 +21,7 @@ export default function AnalysisChart({ selection }: { selection: AnalysisSelect
   const [chartType, setChartType] = useState<ChartType>("line");
   const [result, setResult] = useState<{ key: string; data: Record<string, MonthlyValues> } | null>(null);
 
-  // Rutans nummer behövs för färgen, även om rutan före är tom
-  const slots = selection.sources.flatMap((source, slot) => (source ? [{ source, slot }] : []));
-  const sources = slots.map(({ source }) => source);
+  const sources = selection.sources.filter((source) => source !== null);
   const sourcesKey = sources.map(sourceKey).join(",");
   // Varje källa en gång, i den ordning de är valda
   const kpis = [...new Set(sources.map((source) => source.kpi))];
@@ -76,7 +71,10 @@ export default function AnalysisChart({ selection }: { selection: AnalysisSelect
   const options: ApexOptions = {
     ...BASE_OPTIONS,
     chart: { ...BASE_OPTIONS.chart, id: CHART_ID },
-    colors: slots.map(({ slot }) => COLORS[slot]),
+    // Mätvärdets färg. Väljs samma mätvärde för flera platser får de olika nyanser.
+    colors: sources.map(({ kpi }, i) =>
+      metricColor(kpi, sources.slice(0, i).filter((source) => source.kpi === kpi).length),
+    ),
     stroke: { curve: "smooth", width: chartType === "bar" ? 0 : 2 },
     fill: chartType === "area" ? { type: "gradient", gradient: { opacityFrom: 0.4, opacityTo: 0 } } : { opacity: 1 },
     xaxis: {

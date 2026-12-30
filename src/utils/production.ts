@@ -7,20 +7,12 @@ import type { MonthlyProduction } from "@/types/production";
 
 export const ALL_PLANTS = "Alla verk";
 
-// Older years in grey, the latest year in blue.
-export const YEAR_COLORS = ["#e4e7ec", "#d0d5dd", "#98a2b3", "#667085", "#465fff"];
-
 export const SEASONS = ["Vinter", "Vår", "Sommar", "Höst"];
 
 export const MONTH_NAMES = [
   "jan", "feb", "mar", "apr", "maj", "jun",
   "jul", "aug", "sep", "okt", "nov", "dec",
 ];
-
-export function yearColor(index: number, count: number): string {
-  const colorIndex = YEAR_COLORS.length - (count - index);
-  return YEAR_COLORS[Math.max(colorIndex, 0)];
-}
 
 export function formatNumber(value: number | null, decimals = 0): string {
   if (value === null || Number.isNaN(value)) {

@@ -12,6 +12,7 @@ import { facilityOptions } from "@/utils/facilityOptions";
 import ClimateGoalsDemo from "@/components/sydvatten/ClimateGoalsDemo";
 import WaterConsumptionChart from "@/components/sydvatten/WaterConsumptionChart";
 import { municipalities } from "@/data/municipalities";
+import { PageIntro, SectionBlock, type SectionInfo } from "@/components/sydvatten/PageSections";
 import SkaneFalt from "@/images/skane-falt.jpg";
 import Lake from "@/images/lake.jpg";
 import WaterUsagePic from "@/images/waterUsage.jpg";
@@ -50,91 +51,11 @@ const SECTIONS = [
     text: "Elanvändning och energi per producerad kubikmeter.",
     image: Windmill,
   },
-] as const;
+] as const satisfies readonly SectionInfo[];
 
 type SectionId = (typeof SECTIONS)[number]["id"];
 
 const sectionOf = (id: SectionId) => SECTIONS.find((s) => s.id === id)!;
-
-const goTo = (id: string) => {
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  document
-    .getElementById(id)
-    ?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
-};
-
-/* ---------- Introduktion ---------- */
-
-function Intro() {
-  return (
-    <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/3 sm:p-6">
-      <h2 className="text-xl font-semibold text-gray-900 dark:text-white/90">
-        Hållbarhet och vattenförsörjning
-      </h2>
-      <p className="mt-2 max-w-2xl text-sm text-gray-600 dark:text-gray-400">
-        Sydvattens viktigaste nyckeltal: vattnet som levereras, läget i
-        vattentäkterna och energin som går åt för att producera det.
-      </p>
-
-      <nav
-        aria-label="Hoppa till avsnitt"
-        className="mt-5 grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2 xl:grid-cols-4"
-      >
-        {SECTIONS.map((s) => (
-          <button
-            key={s.id}
-            type="button"
-            onClick={() => goTo(s.id)}
-            className="rounded-sm border-l-2 border-gray-200 py-1 pl-3 text-left transition-colors hover:border-green-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600 dark:border-gray-700 dark:hover:border-green-400"
-          >
-            <span className="block text-sm font-semibold text-gray-900 dark:text-white/90">
-              {s.title}
-            </span>
-            <span className="mt-0.5 block text-xs text-gray-600 dark:text-gray-400">
-              {s.text}
-            </span>
-          </button>
-        ))}
-      </nav>
-    </div>
-  );
-}
-
-/* ---------- Avsnitt med bildbanner ---------- */
-
-type SectionProps = {
-  id: SectionId;
-  title: string;
-  text: string;
-  image: string;
-  children: React.ReactNode;
-};
-
-function Section({ id, title, text, image, children }: SectionProps) {
-  return (
-    <section id={id} className="scroll-mt-24 space-y-4" aria-labelledby={`${id}-title`}>
-      <header
-        className="relative overflow-hidden rounded-2xl bg-cover bg-center px-6 py-8 sm:px-8 sm:py-12"
-        style={{ backgroundImage: `url(${image})` }}
-      >
-        {/* Mörk toning så vit text alltid går att läsa */}
-        <div className="absolute inset-0 bg-linear-to-r from-black/75 via-black/45 to-black/10" />
-
-        <div className="relative max-w-xl">
-          <h2
-            id={`${id}-title`}
-            className="text-2xl font-semibold tracking-tight text-white sm:text-3xl"
-          >
-            {title}
-          </h2>
-          <p className="mt-1.5 text-sm text-white/90 sm:text-base">{text}</p>
-        </div>
-      </header>
-
-      <div className="space-y-6">{children}</div>
-    </section>
-  );
-}
 
 /* ---------- Sidan ---------- */
 
@@ -154,17 +75,21 @@ const SustainabilityPage = () => {
         <PageBreadcrumb pageTitle="Översikt" />
 
         <div className="flex flex-col gap-12">
-          <Intro />
+          <PageIntro
+            title="Hållbarhet och vattenförsörjning"
+            text="Sydvattens viktigaste nyckeltal: vattnet som levereras, läget i vattentäkterna och energin som går åt för att producera det."
+            sections={SECTIONS}
+          />
 
           {/* Klimatmål: bannern förklarar redan, så kortet har ingen egen beskrivning */}
-          <Section {...sectionOf("klimatmal")}>
+          <SectionBlock {...sectionOf("klimatmal")}>
             <ComponentCard title="Framsteg mot målen">
               <ClimateGoalsDemo />
             </ComponentCard>
-          </Section>
+          </SectionBlock>
 
           {/* Vattenanvändning */}
-          <Section {...sectionOf("vattenanvandning")}>
+          <SectionBlock {...sectionOf("vattenanvandning")}>
             <ComponentCard
               title="Vattenförbrukning över tid"
               desc="Per dag, månad eller år, jämfört med samma period förra året."
@@ -195,10 +120,10 @@ const SustainabilityPage = () => {
 
             <TwoPercentGoal />
             <MunicipalityWaterUsageTable variant="compact" buttonVariant="nature" />
-          </Section>
+          </SectionBlock>
 
           {/* Vattentillgång */}
-          <Section {...sectionOf("vattentillgang")}>
+          <SectionBlock {...sectionOf("vattentillgang")}>
             <ComponentCard title="Nivå, temperatur och nederbörd">
               <div className="space-y-5">
                 <div
@@ -240,13 +165,13 @@ const SustainabilityPage = () => {
                 />
               </div>
             </ComponentCard>
-          </Section>
+          </SectionBlock>
 
           {/* Energi */}
-          <Section {...sectionOf("energi")}>
+          <SectionBlock {...sectionOf("energi")}>
             <YearlyElectricityChart facilities={facilityOptions} />
             <EnergyPerM3Chart />
-          </Section>
+          </SectionBlock>
         </div>
       </div>
     </>

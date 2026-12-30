@@ -3,9 +3,10 @@ import { Zap } from "lucide-react";
 import { getPowerDaily } from "@/APIservices/power";
 import YearBarChart from "@/components/sydvatten/YearBarChart";
 import ChartExportMenu from "@/components/exportMenu/ChartExportMenu";
-import DescriptionModalButton from "@/components/descriptionModal/DescriptionModalButton";
-import { electricityPeriodDescription } from "@/data/descriptionData";
+import DescriptionModalButton from "@/components/sydvatten/descriptionModal/DescriptionModalButton";
+import { electricityYearlyDescription } from "@/data/descriptionData";
 import { toFileName } from "@/utils/chartExport";
+import { ELECTRICITY_COLOR, ELECTRICITY_PARTIAL_COLOR } from "@/utils/chart";
 import type { PowerRow } from "@/types/api";
 import type { FacilityOption } from "@/types/ElectricityData";
 
@@ -90,7 +91,7 @@ export default function YearlyElectricityChart({ facilities, yearsBack = 5 }: Pr
 
   const categories = visible.map((y) => (y.partial ? `${y.year} (hittills)` : String(y.year)));
   const values = visible.map((y) => Number(toGWh(valueOf(y)).toFixed(3)));
-  const colors = visible.map((y) => (y.partial ? "#FCD34D" : "#F59E0B"));
+  const colors = visible.map((y) => (y.partial ? ELECTRICITY_PARTIAL_COLOR : ELECTRICITY_COLOR));
 
   // Förändring mot föregående visade år, bara när båda är kompletta
   const deltas = visible
@@ -208,7 +209,7 @@ export default function YearlyElectricityChart({ facilities, yearsBack = 5 }: Pr
               ? "Innevarande år är inte komplett och jämförs inte procentuellt mot hela år."
               : ""}
           </p>
-          <DescriptionModalButton data={electricityPeriodDescription} />
+          <DescriptionModalButton data={electricityYearlyDescription} />
         </div>
       </div>
     </section>

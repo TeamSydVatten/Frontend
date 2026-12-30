@@ -3,8 +3,8 @@ import ElectricityPerRecievedWater from "@/components/sydvatten/electricity/Elec
 import ComponentCard from "@/components/TailAdminComponents/common/ComponentCard";
 import { usePowerData } from "@/hooks/usePowerData";
 import PageBreadcrumb from "@/components/TailAdminComponents/common/PageBreadCrumb";
-import DescriptionModalButton from "@/components/descriptionModal/DescriptionModalButton";
-import { nodataDescription } from "@/data/descriptionData";
+import DescriptionModalButton from "@/components/sydvatten/descriptionModal/DescriptionModalButton";
+import { electricityMeterDescription } from "@/data/descriptionData";
 
 export const AllaMatare = () => {
   const { rows, loading, error } = usePowerData();
@@ -28,7 +28,7 @@ export const AllaMatare = () => {
       {stations.map((station) => (
         <ComponentCard key={station} title={station}>
           <ElectricityPerRecievedWater location={station} />
-          <DescriptionModalButton data={nodataDescription}/>
+          <DescriptionModalButton data={electricityMeterDescription}/>
         </ComponentCard>
       ))}
     </div>

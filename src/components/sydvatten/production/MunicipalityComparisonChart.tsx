@@ -2,10 +2,10 @@ import { useState } from "react";
 import type { ApexOptions } from "apexcharts";
 import Chart from "react-apexcharts";
 import type { PopulationRow, YearlyDeliveryRow } from "@/types/api";
-import { BASE_OPTIONS, SELECT_CLASS } from "@/utils/chart";
+import { BASE_OPTIONS, DELIVERY_COLOR, DELIVERY_MUTED_COLOR, SELECT_CLASS } from "@/utils/chart";
 import { deliveryPerInhabitant, formatNumber, populationFor } from "@/utils/production";
-import DescriptionModalButton from "@/components/descriptionModal/DescriptionModalButton";
-import { compareProductionPerYearDescription } from "@/data/descriptionData";
+import DescriptionModalButton from "@/components/sydvatten/descriptionModal/DescriptionModalButton";
+import { deliveryPerInhabitantDescription } from "@/data/descriptionData";
 import ChartExportMenu from "@/components/exportMenu/ChartExportMenu";
 import { toFileName } from "@/utils/chartExport";
 
@@ -58,7 +58,9 @@ export default function MunicipalityComparisonChart({
         },
       },
     },
-    colors: rows.map((row) => (row.municipality === selected ? "#465fff" : "#9cb9ff")),
+    colors: rows.map((row) =>
+      row.municipality === selected ? DELIVERY_COLOR : DELIVERY_MUTED_COLOR,
+    ),
     plotOptions: { bar: { horizontal: true, distributed: true, barHeight: "70%" } },
     legend: { show: false },
     xaxis: {
@@ -100,7 +102,7 @@ export default function MunicipalityComparisonChart({
         />
       </div>
       <Chart options={options} series={series} type="bar" height={420} />
-      <DescriptionModalButton data={compareProductionPerYearDescription}/>
+      <DescriptionModalButton data={deliveryPerInhabitantDescription}/>
     </div>
   );
 }

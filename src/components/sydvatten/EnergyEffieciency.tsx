@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import fetchAPI from "@/APIservices/APIClient";
 import LakeChart from "@/components/sydvatten/LakeChart";
+import { energyEfficiencyDescription } from "@/data/descriptionData";
 import type { DateRangeValue } from "@/types/dateRange";
 import type { ChartPoint, HistoryRow, LakeSeries } from "@/types/lake";
 import type { EfficiencyRow } from "@/types/energy";
 const PLANTS = ["Vombverket", "Ringsjöverket"];
 import { PLANT_COLORS } from "@/utils/chart";
-const GRAY = "#98a2b3";
 const HISTORY_YEARS = 5;
 
 const DEFAULT_RANGE: DateRangeValue = {
@@ -428,7 +428,6 @@ export default function EnergyEfficiency() {
 
         return {
           label: String(from.getFullYear()),
-          color: n === 0 ? PLANT_COLORS.Vombverket : GRAY,
           series: buildSeries(data, from, to),
         };
       }),
@@ -489,6 +488,7 @@ export default function EnergyEfficiency() {
                 rightLabel="Energieffektivitet (kWh/m³)"
                 series={series}
                 history={history}
+                description={energyEfficiencyDescription}
                 />
             </>
             )}

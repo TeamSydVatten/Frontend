@@ -5,6 +5,8 @@ import { IoArrowDown, IoArrowUp } from "react-icons/io5";
 import fetchAPI from "@/APIservices/APIClient";
 import ComponentCard from "@/components/TailAdminComponents/common/ComponentCard";
 import ChartExportMenu from "@/components/exportMenu/ChartExportMenu";
+import { DELIVERY_COLOR, GOAL_COLOR, TREND_COLORS } from "@/utils/chart";
+import { useTheme } from "@/context/ThemeContext";
 
 const CHART_ID = "two-percent-goal";
 
@@ -116,6 +118,7 @@ export default function WaterReductionGoal({
   annualReduction = 0.02,
   consumptionShare = 0.7,
 }: Props) {
+  const { theme } = useTheme();
   const [actual, setActual] = useState<YearValue[]>([]);
   const [status, setStatus] = useState<"loading" | "done" | "error">("loading");
 
@@ -184,7 +187,7 @@ export default function WaterReductionGoal({
 
   const options: ApexOptions = useMemo(
     () => ({
-      colors: ["#465FFF", "#12B76A", "#F79009"],
+      colors: [DELIVERY_COLOR, GOAL_COLOR, TREND_COLORS[theme].trend],
       chart: { id: CHART_ID, fontFamily: "Outfit, sans-serif", type: "line", height: 320, toolbar: { show: false }, zoom: { enabled: false } },
       stroke: { width: [3, 2, 2], curve: "straight", dashArray: [0, 6, 3] },
       markers: { size: [4, 0, 0] },
@@ -212,7 +215,7 @@ export default function WaterReductionGoal({
       },
       noData: { text: status === "loading" ? "Hämtar data..." : "Ingen data" },
     }),
-    [model, status],
+    [model, status, theme],
   );
 
   const series = useMemo(() => {

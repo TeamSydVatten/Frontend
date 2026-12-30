@@ -2,18 +2,18 @@ import { useState } from "react";
 import type { ApexOptions } from "apexcharts";
 import Chart from "react-apexcharts";
 import PlantSelect from "@/components/sydvatten/production/PlantSelect";
-import { BASE_OPTIONS } from "@/utils/chart";
+import { BASE_OPTIONS, PLANT_COLORS, yearColor } from "@/utils/chart";
+import { useTheme } from "@/context/ThemeContext";
 import {
   ALL_PLANTS,
   MONTH_NAMES,
   formatNumber,
-  yearColor,
 } from "@/utils/production";
 import type { MonthlyProduction } from "@/types/production";
 import ChartExportMenu from "@/components/exportMenu/ChartExportMenu";
 import { toFileName } from "@/utils/chartExport";
-import DescriptionModalButton from "@/components/descriptionModal/DescriptionModalButton";
-import { compareProductionPerYearDescription } from "@/data/descriptionData";
+import DescriptionModalButton from "@/components/sydvatten/descriptionModal/DescriptionModalButton";
+import { yearComparisonDescription } from "@/data/descriptionData";
 
 const CHART_ID = "production-year-comparison";
 
@@ -23,6 +23,7 @@ interface YearComparisonChartProps {
 
 // 3.2 Production per month, one line per year.
 export default function YearComparisonChart({ monthly }: YearComparisonChartProps) {
+  const { theme } = useTheme();
   const [plant, setPlant] = useState(ALL_PLANTS);
 
   const rows = monthly[plant];
@@ -40,7 +41,7 @@ export default function YearComparisonChart({ monthly }: YearComparisonChartProp
   const options: ApexOptions = {
     ...BASE_OPTIONS,
     chart: { ...BASE_OPTIONS.chart, id: CHART_ID },
-    colors: years.map((_, index) => yearColor(index, years.length)),
+    colors: years.map((_, index) => yearColor(index, years.length, theme, PLANT_COLORS[plant])),
     stroke: { width: 2, curve: "smooth" },
     xaxis: { categories: MONTH_NAMES },
     yaxis: { labels: { formatter: (value) => formatNumber(value) } },
@@ -60,7 +61,7 @@ export default function YearComparisonChart({ monthly }: YearComparisonChartProp
       </div>
       <Chart options={options} series={series} type="line" height={300} />
             
-            <DescriptionModalButton data={compareProductionPerYearDescription}/>
+            <DescriptionModalButton data={yearComparisonDescription}/>
     </div>
   );
 }

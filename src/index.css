@@ -1231,3 +1231,19 @@ pre[class*="language-"].line-numbers {
     min-width: 580px;
   }
 }
+
+.dark .location-tooltip {
+  background: #1f2937;
+  border-color: #374151;
+}
+
+.dark .location-tooltip.leaflet-tooltip-top::before {
+  border-top-color: #1f2937;
+}
+.dark .map-tiles {
+  filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9);
+}
+
+.dark .leaflet-container {
+  background: #1f2937;
+}

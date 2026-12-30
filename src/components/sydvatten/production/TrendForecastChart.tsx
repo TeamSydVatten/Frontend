@@ -1,7 +1,14 @@
 import type { ApexOptions } from "apexcharts";
 import Chart from "react-apexcharts";
 import type { PopulationRow, YearlyDeliveryRow } from "@/types/api";
-import { BASE_OPTIONS, SELECT_CLASS } from "@/utils/chart";
+import {
+  BASE_OPTIONS,
+  DELIVERY_COLOR,
+  PRODUCTION_COLOR,
+  SELECT_CLASS,
+  TREND_COLORS,
+} from "@/utils/chart";
+import { useTheme } from "@/context/ThemeContext";
 import {
   ALL_PLANTS,
   deliveryPerInhabitant,
@@ -13,8 +20,8 @@ import {
   yearlyProductionPerInhabitant,
 } from "@/utils/production";
 import type { MonthlyProduction } from "@/types/production";
-import DescriptionModalButton from "@/components/descriptionModal/DescriptionModalButton";
-import { compareProductionPerYearDescription } from "@/data/descriptionData";
+import DescriptionModalButton from "@/components/sydvatten/descriptionModal/DescriptionModalButton";
+import { trendForecastDescription } from "@/data/descriptionData";
 import ChartExportMenu from "@/components/exportMenu/ChartExportMenu";
 import { toFileName } from "@/utils/chartExport";
 
@@ -42,6 +49,7 @@ export default function TrendForecastChart({
   selected,
   onSelect,
 }: TrendForecastChartProps) {
+  const { theme } = useTheme();
   const isProduction = selected === ALL_PLANTS;
 
   // One row per complete year: value per inhabitant and the population used.
@@ -99,7 +107,11 @@ export default function TrendForecastChart({
   const options: ApexOptions = {
     ...BASE_OPTIONS,
     chart: { ...BASE_OPTIONS.chart, id: CHART_ID },
-    colors: ["#465fff", "#344054", "#98a2b3"],
+    colors: [
+      isProduction ? PRODUCTION_COLOR : DELIVERY_COLOR,
+      TREND_COLORS[theme].trend,
+      TREND_COLORS[theme].forecast,
+    ],
     stroke: { width: [3, 2, 2], dashArray: [0, 3, 6] },
     markers: { size: [4, 0, 4] },
     xaxis: { categories: [...actual.map((row) => String(row.year)), ...forecastYears.map(String)] },
@@ -175,7 +187,7 @@ export default function TrendForecastChart({
           ))}
         </tbody>
       </table>
-      <DescriptionModalButton data={compareProductionPerYearDescription}/>
+      <DescriptionModalButton data={trendForecastDescription}/>
     </div>
   );
 }
